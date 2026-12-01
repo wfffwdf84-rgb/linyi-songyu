@@ -225,7 +225,13 @@
     "waterPortPosition": "Kedudukan Port",
     "portSize": "Saiz Port",
     "engine": "Enjin",
-    "remark": "Catatan"
+    "remark": "Catatan",
+    "packingTitle": "Pembungkusan & Logistik",
+    "netWeight": "Berat Bersih",
+    "grossWeight": "Berat Kasar",
+    "packingSize": "Saiz Pembungkusan",
+    "containerQty": "Muatan Kontena",
+    "packingNote": "Angka ini hanya rujukan; notis penghantaran yang terpakai."
   },
   "quality": {
     "title": "Kualiti & logistik",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Alat ganti {brand} mengikut kategori",
     "listSeparator": ", ",
     "brandPageLink": "Lihat halaman jenama {brand}"
+  },
+  "admin": {
+    "packingTitle": "Pembungkusan & Logistik",
+    "packingLead": "Tiga soalan pembeli: berapa berat seunit, sebesar mana kotak, berapa banyak dalam satu kontena. Biarkan keempat-empat medan kosong untuk menyembunyikan blok awam dan memadam data pembungkusan produk ini.",
+    "netWeight": "Berat Bersih",
+    "grossWeight": "Berat Kasar",
+    "packingSize": "Saiz Pembungkusan",
+    "containerQty": "Muatan Kontena",
+    "weightHint": "cth. 24.5",
+    "packingSizeHint": "cth. 1200×800×900 mm",
+    "containerQtyHint": "cth. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "Berat kasar lebih rendah daripada berat bersih, sila semak sebelum menyimpan.",
+    "changed": "Diubah",
+    "original": "Asal"
   }
 }

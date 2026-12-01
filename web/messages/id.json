@@ -225,7 +225,13 @@
     "waterPortPosition": "Posisi Port",
     "portSize": "Ukuran Port",
     "engine": "Mesin",
-    "remark": "Keterangan"
+    "remark": "Keterangan",
+    "packingTitle": "Kemasan & Logistik",
+    "netWeight": "Berat Bersih",
+    "grossWeight": "Berat Kotor",
+    "packingSize": "Ukuran Kemasan",
+    "containerQty": "Muatan Kontainer",
+    "packingNote": "Angka ini hanya referensi; pemberitahuan pengiriman yang berlaku."
   },
   "quality": {
     "title": "Mutu & logistik",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Suku cadang {brand} per kategori",
     "listSeparator": ", ",
     "brandPageLink": "Lihat halaman merek {brand}"
+  },
+  "admin": {
+    "packingTitle": "Kemasan & Logistik",
+    "packingLead": "Tiga pertanyaan pembeli: berapa berat satuannya, sebesar apa kartonnya, berapa banyak per kontainer. Biarkan keempat kolom kosong untuk menyembunyikan blok publik dan menghapus data kemasan produk ini.",
+    "netWeight": "Berat Bersih",
+    "grossWeight": "Berat Kotor",
+    "packingSize": "Ukuran Kemasan",
+    "containerQty": "Muatan Kontainer",
+    "weightHint": "mis. 24,5",
+    "packingSizeHint": "mis. 1200×800×900 mm",
+    "containerQtyHint": "mis. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "Berat kotor lebih kecil dari berat bersih, periksa lagi sebelum menyimpan.",
+    "changed": "Diubah",
+    "original": "Asli"
   }
 }

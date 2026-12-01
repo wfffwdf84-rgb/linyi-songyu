@@ -41,7 +41,14 @@ async function brandCopy(locale: string, brand: string) {
   if (!summary) return null;
   const t = await getTranslations({ locale, namespace: "brands" });
   const name = brandLabel(summary.key, locale);
-  const hasCooling = summary.radiators > 0 || summary.intercoolers > 0;
+  /**
+   * "Radiators & Cooling Parts" is only true when every listed product of the
+   * brand is a radiator or an intercooler. SDLG, for example, has 72 parts that
+   * are neither, so its page is "SDLG Parts" and the cooling groups are listed
+   * below it - otherwise the H1 promised a page the listing does not deliver.
+   */
+  const coolingOnly = summary.radiators + summary.intercoolers === summary.total;
+  const otherCount = summary.total - summary.radiators - summary.intercoolers;
 
   const items: string[] = [];
   if (summary.radiators > 0) {
@@ -50,10 +57,13 @@ async function brandCopy(locale: string, brand: string) {
   if (summary.intercoolers > 0) {
     items.push(t("countIntercoolers", { count: summary.intercoolers }));
   }
+  // Parts that are neither radiator nor intercooler are named in the intro too,
+  // so a mixed brand's list adds up to the number under the H1.
+  if (otherCount > 0) items.push(t("countParts", { count: otherCount }));
   if (items.length === 0) items.push(t("countParts", { count: summary.total }));
 
   const separator = t("listSeparator");
-  const intro = t(hasCooling ? "introLeadCooling" : "introLeadParts", {
+  const intro = t(coolingOnly ? "introLeadCooling" : "introLeadParts", {
     brand: name,
     items: items.join(separator),
   });
@@ -69,14 +79,14 @@ async function brandCopy(locale: string, brand: string) {
   return {
     summary,
     name,
-    hasCooling,
-    title: t(hasCooling ? "titleCooling" : "titleParts", { brand: name }),
-    h1: t(hasCooling ? "h1Cooling" : "h1Parts", { brand: name }),
-    description: t(hasCooling ? "metaDescriptionCooling" : "metaDescriptionParts", {
+    coolingOnly,
+    title: t(coolingOnly ? "titleCooling" : "titleParts", { brand: name }),
+    h1: t(coolingOnly ? "h1Cooling" : "h1Parts", { brand: name }),
+    description: t(coolingOnly ? "metaDescriptionCooling" : "metaDescriptionParts", {
       brand: name,
       radiators: summary.radiators,
       intercoolers: summary.intercoolers,
-      others: summary.total - summary.radiators - summary.intercoolers,
+      others: otherCount,
       total: summary.total,
     }),
     intro,

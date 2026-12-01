@@ -225,7 +225,13 @@
     "waterPortPosition": "Vị trí cổng",
     "portSize": "Kích thước cổng",
     "engine": "Động cơ",
-    "remark": "Ghi chú"
+    "remark": "Ghi chú",
+    "packingTitle": "Đóng gói & Vận chuyển",
+    "netWeight": "Trọng lượng tịnh",
+    "grossWeight": "Trọng lượng cả bì",
+    "packingSize": "Kích thước đóng gói",
+    "containerQty": "Số lượng mỗi container",
+    "packingNote": "Thông số chỉ để tham khảo, thông báo xuất hàng là căn cứ chính thức."
   },
   "quality": {
     "title": "Chất lượng & logistics",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Phụ tùng {brand} theo danh mục",
     "listSeparator": ", ",
     "brandPageLink": "Xem trang thương hiệu {brand}"
+  },
+  "admin": {
+    "packingTitle": "Đóng gói & Vận chuyển",
+    "packingLead": "Ba câu hỏi khách thường hỏi: một kiện nặng bao nhiêu, thùng lớn cỡ nào, một container chứa được bao nhiêu. Để trống cả bốn ô nghĩa là ẩn khối ngoài trang và xóa dữ liệu đóng gói của sản phẩm này.",
+    "netWeight": "Trọng lượng tịnh",
+    "grossWeight": "Trọng lượng cả bì",
+    "packingSize": "Kích thước đóng gói",
+    "containerQty": "Số lượng mỗi container",
+    "weightHint": "vd. 24,5",
+    "packingSizeHint": "vd. 1200×800×900 mm",
+    "containerQtyHint": "vd. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "Trọng lượng cả bì nhỏ hơn trọng lượng tịnh, vui lòng kiểm tra lại trước khi lưu.",
+    "changed": "Đã sửa",
+    "original": "Gốc"
   }
 }

@@ -18,7 +18,12 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 20;
 
 type Props = {
-  searchParams: Promise<{ q?: string | string[]; cat?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    cat?: string | string[];
+    page?: string | string[];
+    missing?: string | string[];
+  }>;
 };
 
 function firstOf(value: string | string[] | undefined) {
@@ -31,6 +36,16 @@ function matches(product: AdminProduct, needle: string) {
     .join(" ")
     .toLowerCase()
     .includes(needle);
+}
+
+/**
+ * "Has weight" means both the net and the gross weight are filled in: freight
+ * needs the number the buyer was quoted (net) and the number the forwarder bills
+ * (gross). A half-filled product stays in the "missing" list so the operator
+ * finishes it.
+ */
+function hasWeight(product: AdminProduct) {
+  return product.netWeight !== undefined && product.grossWeight !== undefined;
 }
 
 function priceLabel(product: AdminProduct) {
@@ -59,13 +74,18 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const q = firstOf(query.q).trim();
   const requestedCategory = firstOf(query.cat).trim();
   const category = categories.some((item) => item.slug === requestedCategory) ? requestedCategory : "";
+  // `?missing=weight` is the batch-entry view: page by page, fill weights in.
+  const missingWeight = firstOf(query.missing) === "weight";
   const requestedPage = Number.parseInt(firstOf(query.page), 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
   const overlayStatus = await getOverlayStatus();
   const all = await getAdminProducts();
   const hits = all.filter(
-    (product) => matches(product, q.toLowerCase()) && (!category || product.categorySlug === category),
+    (product) =>
+      matches(product, q.toLowerCase()) &&
+      (!category || product.categorySlug === category) &&
+      (!missingWeight || !hasWeight(product)),
   );
   const pageCount = Math.max(1, Math.ceil(hits.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -73,21 +93,24 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const edited = all.filter((product) => product.overridden).length;
   const added = all.filter((product) => product.isNew).length;
   const delisted = all.filter((product) => product.hidden).length;
+  const weightMissing = all.filter((product) => !hasWeight(product)).length;
 
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (category) params.set("cat", category);
+    if (missingWeight) params.set("missing", "weight");
     if (target > 1) params.set("page", String(target));
     const suffix = params.toString();
     return suffix ? `/admin/products?${suffix}` : "/admin/products";
   };
 
   /** Category chips carry the search term forward and reset to page one. */
-  const filterHref = (nextCategory: string) => {
+  const filterHref = (nextCategory: string, nextMissing = missingWeight) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (nextCategory) params.set("cat", nextCategory);
+    if (nextMissing) params.set("missing", "weight");
     const suffix = params.toString();
     return suffix ? `/admin/products?${suffix}` : "/admin/products";
   };
@@ -172,6 +195,11 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         <Link href={filterHref("")} className={chip(!category)}>
           全部分类 <span className="opacity-70">{all.length}</span>
         </Link>
+        {/* Batch entry: work through the products that still have no weight,
+            one page at a time, instead of searching them one by one. */}
+        <Link href={filterHref(category, !missingWeight)} className={chip(missingWeight)}>
+          只看缺重量的 <span className="opacity-70">{weightMissing}</span>
+        </Link>
         {categories.map((item) => {
           const count = all.filter((product) => product.categorySlug === item.slug).length;
           if (count === 0) return null;
@@ -186,8 +214,15 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       <p className="text-body-sm text-on-surface-variant">
         {q ? `“${q}” 匹配 ${hits.length} 个产品` : `显示 ${hits.length} 个产品`}
         {category ? `（${getCategory(category)?.name.zh ?? category}）` : ""}
+        {missingWeight ? "（缺净重 / 毛重）" : ""}
         {pageCount > 1 ? ` · 第 ${current} / ${pageCount} 页` : ""}
       </p>
+      {missingWeight ? (
+        <p className="rounded-xl border border-outline-variant bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
+          批量填写：点「编辑」填好净重与毛重后保存，返回列表这一页仍是同一个筛选，
+          填完的产品会从本列表消失。仓库确认重量后再填，前台会显示「包装与物流」区块。
+        </p>
+      ) : null}
 
       <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
         <table className="w-full min-w-[52rem] border-collapse text-left">
@@ -280,6 +315,17 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                           已下架
                         </span>
                       ) : null}
+                      {/* The weight flag is what the batch-entry view is for:
+                          a green ✓ means both net and gross are filled in. */}
+                      {hasWeight(product) ? (
+                        <span className="rounded bg-secondary-container px-2 py-0.5 text-label-caps text-on-secondary-container">
+                          ✓ 有重量
+                        </span>
+                      ) : (
+                        <span className="rounded border border-amber-400 bg-amber-50 px-2 py-0.5 text-label-caps text-amber-900">
+                          ✗ 缺重量
+                        </span>
+                      )}
                     </span>
                   </td>
                   <td className="px-4 py-3 align-top text-technical-data text-on-surface">
@@ -338,7 +384,11 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <AdminPageJump
             current={current}
             pageCount={pageCount}
-            params={{ ...(q ? { q } : {}), ...(category ? { cat: category } : {}) }}
+            params={{
+              ...(q ? { q } : {}),
+              ...(category ? { cat: category } : {}),
+              ...(missingWeight ? { missing: "weight" } : {}),
+            }}
           />
         </nav>
       ) : null}

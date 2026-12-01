@@ -33,6 +33,16 @@ const BRAND_MAX = 80;
 const COMPATIBLE_MAX = 400;
 const IMAGE_MAX = 500;
 /**
+ * Packing data: the three questions every B2B buyer asks (how heavy, how big is
+ * the carton, how many fit in a container). Weights are kilograms with one
+ * decimal, because a part that weighs 24.5 kg must not be filed as 24 kg or as
+ * 24.4999 kg; the strings are short and are rendered, never parsed.
+ */
+export const WEIGHT_MIN = 0.1;
+export const WEIGHT_MAX = 5000;
+const PACKING_SIZE_MAX = 60;
+const CONTAINER_QTY_MAX = 120;
+/**
  * A product added from the panel is a full record, so the document earns a cap.
  * The cap covers the whole overlay document, which is re-read and re-written on
  * every save: a catalogue import (the 2026 radiator and intercooler batches) adds
@@ -60,7 +70,23 @@ export type ProductPrice = {
 
 export type LocalizedText = { en?: string; zh?: string };
 
-export type ProductOverride = {
+/**
+ * The packing numbers a buyer asks for before booking freight. They live in the
+ * overlay only: the seed catalogue has no box measurements, and inventing them
+ * in code would put unverified weights on 1,536 product pages.
+ */
+export type PackingFields = {
+  /** Net weight in kg, 0.1 - 5000, at most one decimal. */
+  netWeight?: number;
+  /** Gross weight (with packaging) in kg, same rules as netWeight. */
+  grossWeight?: number;
+  /** Carton size, e.g. "1200x800x900 mm" - free text, at most 60 characters. */
+  packingSize?: string;
+  /** Container loading, e.g. "20GP: 24 pcs / 40HQ: 56 pcs" - at most 120 characters. */
+  containerQty?: string;
+};
+
+export type ProductOverride = PackingFields & {
   name?: LocalizedText;
   description?: LocalizedText;
   price?: ProductPrice;
@@ -127,7 +153,7 @@ export class ProductStoreError extends Error {
 }
 
 /** A public product merged with its override; `price` must be stripped. */
-export type CatalogProduct = Product & { price?: ProductPrice };
+export type CatalogProduct = Product & PackingFields & { price?: ProductPrice };
 
 /* ------------------------------------------------------------------ crypto */
 
@@ -544,6 +570,25 @@ function copySpecs(specs: ProductSpec[]): ProductSpec[] {
 }
 
 /**
+ * A weight read back from storage. Unlike the request path this drops a bad
+ * value instead of throwing: one hand-edited number must not take a product page
+ * down, and the field is simply absent, so the page hides that row.
+ */
+function storedWeight(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded < WEIGHT_MIN || rounded > WEIGHT_MAX) return undefined;
+  return rounded;
+}
+
+/** A short packing string read back from storage, cleaned and capped. */
+function storedPackingText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim();
+  return cleaned ? cleaned.slice(0, max) : undefined;
+}
+
+/**
  * Stacks one override on top of a seed product. Every field is optional, so an
  * override that only changes the price leaves the copy untouched.
  *
@@ -571,6 +616,14 @@ export function applyOverride(product: Product, override?: ProductOverride): Cat
   if (override.oemNumbers && override.oemNumbers.length > 0) {
     next.oemNumbers = [...override.oemNumbers];
   }
+  const netWeight = storedWeight(override.netWeight);
+  if (netWeight !== undefined) next.netWeight = netWeight;
+  const grossWeight = storedWeight(override.grossWeight);
+  if (grossWeight !== undefined) next.grossWeight = grossWeight;
+  const packingSize = storedPackingText(override.packingSize, PACKING_SIZE_MAX);
+  if (packingSize !== undefined) next.packingSize = packingSize;
+  const containerQty = storedPackingText(override.containerQty, CONTAINER_QTY_MAX);
+  if (containerQty !== undefined) next.containerQty = containerQty;
   return next;
 }
 
@@ -586,6 +639,13 @@ export type ProductOverridePatch = {
   specs?: ProductSpec[];
   image?: string;
   oemNumbers?: string[];
+  // `null` (or an empty string for the text fields) means "clear this field":
+  // the form sends every packing field on every save, so leaving them all empty
+  // has to empty the override instead of keeping the previous numbers.
+  netWeight?: number | null;
+  grossWeight?: number | null;
+  packingSize?: string | null;
+  containerQty?: string | null;
 };
 
 function text(value: unknown, max: number, code: string) {
@@ -690,6 +750,49 @@ function imageValue(value: unknown): string | undefined {
   return cleaned;
 }
 
+/**
+ * A packing weight from the request. `null` is "clear it"; a string is accepted
+ * only because a form posts text, and it still has to survive the same range
+ * and one-decimal rule. Each field carries its own error code so the panel can
+ * say which box is wrong.
+ */
+function weightValue(value: unknown, code: string): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  let amount: number;
+  if (typeof value === "number") {
+    amount = value;
+  } else if (typeof value === "string" && value.trim() !== "") {
+    amount = Number(value.trim());
+  } else {
+    throw new ProductStoreError(code);
+  }
+  if (!Number.isFinite(amount)) throw new ProductStoreError(code);
+  const rounded = Math.round(amount * 10) / 10;
+  // Reject a second decimal instead of rounding it away: 1.25 kg is a typo or a
+  // unit mix-up, and silently saving 1.3 kg would be a wrong shipping weight.
+  if (Math.abs(rounded - amount) > 1e-9) throw new ProductStoreError(code);
+  if (rounded < WEIGHT_MIN || rounded > WEIGHT_MAX) throw new ProductStoreError(code);
+  return rounded;
+}
+
+/**
+ * A packing text field from the request. Control characters are stripped (the
+ * value is rendered, never parsed); angle brackets are *refused* rather than
+ * stripped, so "<script>" cannot be quietly turned into harmless-looking text
+ * and the operator is told the value is invalid. An empty value clears.
+ */
+function packingTextValue(value: unknown, max: number, code: string): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value !== "string") throw new ProductStoreError(code);
+  const cleaned = value.replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim();
+  if (/[<>]/.test(cleaned)) throw new ProductStoreError(code);
+  if (!cleaned) return null;
+  if (cleaned.length > max) throw new ProductStoreError(code);
+  return cleaned;
+}
+
 /** Validates the form payload; throws ProductStoreError with a code the API maps to a status. */
 export function sanitizePatch(input: unknown): ProductOverridePatch {
   if (typeof input !== "object" || input === null) throw new ProductStoreError("invalid_patch");
@@ -708,6 +811,18 @@ export function sanitizePatch(input: unknown): ProductOverridePatch {
   const image = imageValue(body.image);
   if (image) patch.image = image;
   if (body.oemNumbers !== undefined) patch.oemNumbers = oemNumberList(body.oemNumbers);
+  const netWeight = weightValue(body.netWeight, "invalid_net_weight");
+  if (netWeight !== undefined) patch.netWeight = netWeight;
+  const grossWeight = weightValue(body.grossWeight, "invalid_gross_weight");
+  if (grossWeight !== undefined) patch.grossWeight = grossWeight;
+  const packingSize = packingTextValue(body.packingSize, PACKING_SIZE_MAX, "invalid_packing_size");
+  if (packingSize !== undefined) patch.packingSize = packingSize;
+  const containerQty = packingTextValue(
+    body.containerQty,
+    CONTAINER_QTY_MAX,
+    "invalid_container_qty",
+  );
+  if (containerQty !== undefined) patch.containerQty = containerQty;
   return patch;
 }
 
@@ -765,6 +880,31 @@ export function buildOverride(product: Product, patch: ProductOverridePatch): Pr
     !sameOemNumbers(patch.oemNumbers, product.oemNumbers ?? [])
   ) {
     override.oemNumbers = [...patch.oemNumbers];
+  }
+
+  // Packing values are compared with whatever the base record carries. For a
+  // seed product that is nothing, so any entered value is an override; `null`
+  // means the operator emptied the box, which is a restore, not a stored value.
+  const basePacking = product as Product & PackingFields;
+  if (patch.netWeight !== undefined) {
+    if (patch.netWeight !== null && patch.netWeight !== basePacking.netWeight) {
+      override.netWeight = patch.netWeight;
+    }
+  }
+  if (patch.grossWeight !== undefined) {
+    if (patch.grossWeight !== null && patch.grossWeight !== basePacking.grossWeight) {
+      override.grossWeight = patch.grossWeight;
+    }
+  }
+  if (patch.packingSize !== undefined) {
+    if (patch.packingSize !== null && patch.packingSize !== basePacking.packingSize) {
+      override.packingSize = patch.packingSize;
+    }
+  }
+  if (patch.containerQty !== undefined) {
+    if (patch.containerQty !== null && patch.containerQty !== basePacking.containerQty) {
+      override.containerQty = patch.containerQty;
+    }
   }
 
   return override;

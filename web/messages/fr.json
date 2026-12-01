@@ -225,7 +225,13 @@
     "waterPortPosition": "Position des piquages",
     "portSize": "Diamètre des piquages",
     "engine": "Moteur",
-    "remark": "Remarque"
+    "remark": "Remarque",
+    "packingTitle": "Emballage et logistique",
+    "netWeight": "Poids net",
+    "grossWeight": "Poids brut",
+    "packingSize": "Dimensions du colis",
+    "containerQty": "Chargement conteneur",
+    "packingNote": "Ces valeurs sont indicatives ; l'avis d'expédition fait foi."
   },
   "quality": {
     "title": "Qualité & logistique",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Pièces {brand} par catégorie",
     "listSeparator": ", ",
     "brandPageLink": "Voir la page de la marque {brand}"
+  },
+  "admin": {
+    "packingTitle": "Emballage et logistique",
+    "packingLead": "Les trois questions des acheteurs : quel poids pour une pièce, quelle taille de carton, combien par conteneur ? Laissez les quatre champs vides pour masquer le bloc public et effacer les données d'emballage de ce produit.",
+    "netWeight": "Poids net",
+    "grossWeight": "Poids brut",
+    "packingSize": "Dimensions du colis",
+    "containerQty": "Chargement conteneur",
+    "weightHint": "ex. 24,5",
+    "packingSizeHint": "ex. 1200×800×900 mm",
+    "containerQtyHint": "ex. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "Le poids brut est inférieur au poids net : vérifiez avant d'enregistrer.",
+    "changed": "Modifié",
+    "original": "D'origine"
   }
 }

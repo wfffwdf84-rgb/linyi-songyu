@@ -225,7 +225,13 @@
     "waterPortPosition": "Posição das conexões",
     "portSize": "Tamanho das conexões",
     "engine": "Motor",
-    "remark": "Observação"
+    "remark": "Observação",
+    "packingTitle": "Embalagem e Logística",
+    "netWeight": "Peso líquido",
+    "grossWeight": "Peso bruto",
+    "packingSize": "Dimensões da embalagem",
+    "containerQty": "Carga por contentor",
+    "packingNote": "Estes valores são apenas de referência; o aviso de expedição prevalece."
   },
   "quality": {
     "title": "Qualidade e logística",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Peças {brand} por categoria",
     "listSeparator": ", ",
     "brandPageLink": "Ver a página da marca {brand}"
+  },
+  "admin": {
+    "packingTitle": "Embalagem e Logística",
+    "packingLead": "As três perguntas dos compradores: quanto pesa cada peça, qual o tamanho da caixa, quantas cabem num contentor. Deixe os quatro campos vazios para ocultar o bloco público e limpar os dados de embalagem deste produto.",
+    "netWeight": "Peso líquido",
+    "grossWeight": "Peso bruto",
+    "packingSize": "Dimensões da embalagem",
+    "containerQty": "Carga por contentor",
+    "weightHint": "ex. 24,5",
+    "packingSizeHint": "ex. 1200×800×900 mm",
+    "containerQtyHint": "ex. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "O peso bruto é inferior ao peso líquido; verifique antes de guardar.",
+    "changed": "Alterado",
+    "original": "Original"
   }
 }

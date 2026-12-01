@@ -28,6 +28,10 @@ type EditorProduct = {
   /** A product created in the panel: its URL 404s after a delete. */
   isNew: boolean;
   price: Price | null;
+  netWeight?: number;
+  grossWeight?: number;
+  packingSize?: string;
+  containerQty?: string;
 };
 
 type SeedValues = {
@@ -38,6 +42,10 @@ type SeedValues = {
   inStock: boolean;
   price: Price | null;
   oemNumbers: string[];
+  netWeight?: number;
+  grossWeight?: number;
+  packingSize?: string;
+  containerQty?: string;
 };
 
 const ERRORS: Record<string, string> = {
@@ -48,6 +56,10 @@ const ERRORS: Record<string, string> = {
   invalid_slug: "产品标识无效。",
   invalid_image: "图片地址无效：只接受 https 的 Blob / Google 图片地址，或站内 /images/… 路径。",
   invalid_oem_numbers: "OEM 交叉参考号无效：需要是列表，最多 10 个，每个 1–40 个字符。",
+  invalid_net_weight: "净重无效：需为 0.1 – 5000 之间的数字，最多 1 位小数。",
+  invalid_gross_weight: "毛重无效：需为 0.1 – 5000 之间的数字，最多 1 位小数。",
+  invalid_packing_size: "包装尺寸无效：上限 60 字，不能包含 < >。",
+  invalid_container_qty: "装柜量无效：上限 120 字，不能包含 < >。",
   invalid_patch: "提交的内容无法识别，请刷新页面重试。",
   not_found: "产品不存在。",
   not_configured: "服务器未配置 Blob 存储或加密密钥，无法保存。",
@@ -69,13 +81,26 @@ function rowsFromSpecs(specs: SpecRow[]): EditableRow[] {
   }));
 }
 
+/** A stored number as the text the input shows; an absent value is an empty box. */
+function textOf(value: number | string | undefined): string {
+  return value === undefined || value === null ? "" : String(value);
+}
+
 export function AdminProductEditor({
   product,
   seed,
+  labels,
 }: {
   product: EditorProduct;
   seed: SeedValues;
+  /**
+   * The packing labels as shipped in `messages/zh.json` (`admin` namespace).
+   * The panel itself is Chinese-only; taking the wording from the message bundle
+   * keeps the same labels available in the other 12 locales.
+   */
+  labels?: Record<string, string>;
 }) {
+  const copy = (key: string, fallback: string) => labels?.[key]?.trim() || fallback;
   const router = useRouter();
   const [nameEn, setNameEn] = useState(product.name.en);
   const [nameZh, setNameZh] = useState(product.name.zh);
@@ -89,6 +114,10 @@ export function AdminProductEditor({
   const [image, setImage] = useState(product.image);
   const [specs, setSpecs] = useState<EditableRow[]>(rowsFromSpecs(product.specs));
   const [oemText, setOemText] = useState(product.oemNumbers.join("\n"));
+  const [netWeight, setNetWeight] = useState(textOf(product.netWeight));
+  const [grossWeight, setGrossWeight] = useState(textOf(product.grossWeight));
+  const [packingSize, setPackingSize] = useState(textOf(product.packingSize));
+  const [containerQty, setContainerQty] = useState(textOf(product.containerQty));
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -105,6 +134,24 @@ export function AdminProductEditor({
 
   function addSpec() {
     setSpecs((current) => [...current, { labelKey: "", en: "", zh: "" }]);
+  }
+
+  /**
+   * The client-side weight rule, mirroring sanitizePatch: at most one decimal,
+   * 0.1 - 5000 kg. Checked here only so the operator gets the sentence before a
+   * round trip; the API repeats the check on every save.
+   */
+  function weightTextError(label: string, raw: string): string {
+    const trimmed = raw.trim();
+    if (!trimmed) return "";
+    if (!/^(?:\d+(?:\.\d)?|\.\d)$/.test(trimmed)) {
+      return `${label}需为 0.1 – 5000 之间的数字，最多 1 位小数。`;
+    }
+    const value = Number(trimmed);
+    if (!Number.isFinite(value) || value < 0.1 || value > 5000) {
+      return `${label}需在 0.1 – 5000 kg 之间。`;
+    }
+    return "";
   }
 
   /**
@@ -126,6 +173,10 @@ export function AdminProductEditor({
     setPriceCurrency(seed.price?.currency ?? "USD");
     setPriceNote(seed.price?.note ?? "");
     setOemText(seed.oemNumbers.join("\n"));
+    setNetWeight(textOf(seed.netWeight));
+    setGrossWeight(textOf(seed.grossWeight));
+    setPackingSize(textOf(seed.packingSize));
+    setContainerQty(textOf(seed.containerQty));
     setSaved("");
     setError("");
   }
@@ -208,6 +259,15 @@ export function AdminProductEditor({
       return;
     }
 
+    const weightErrors = [
+      weightTextError("净重", netWeight),
+      weightTextError("毛重", grossWeight),
+    ].filter(Boolean);
+    if (weightErrors.length > 0) {
+      setError(weightErrors.join(" "));
+      return;
+    }
+
     setBusy(true);
 
     const trimmedAmount = priceAmount.trim();
@@ -238,6 +298,12 @@ export function AdminProductEditor({
               labelKey: row.labelKey.trim(),
               value: { en: row.en, zh: row.zh },
             })),
+            // Every packing field is sent on every save, so emptying all four
+            // clears the override instead of keeping the previous numbers.
+            netWeight: netWeight.trim() ? Number(netWeight.trim()) : null,
+            grossWeight: grossWeight.trim() ? Number(grossWeight.trim()) : null,
+            packingSize: packingSize.trim() || null,
+            containerQty: containerQty.trim() || null,
           },
         }),
       });
@@ -257,6 +323,41 @@ export function AdminProductEditor({
       setBusy(false);
     }
   }
+
+  /** A per-field marker: does the box differ from what the product started with? */
+  function changedChip(isChanged: boolean) {
+    return (
+      <span
+        className={
+          isChanged
+            ? "rounded bg-primary-fixed px-2 py-0.5 text-label-caps text-on-primary-fixed"
+            : "rounded bg-surface-container px-2 py-0.5 text-label-caps text-on-surface-variant"
+        }
+      >
+        {isChanged ? copy("changed", "已修改") : copy("original", "原始")}
+      </span>
+    );
+  }
+
+  const netValue = Number(netWeight);
+  const grossValue = Number(grossWeight);
+  // A warning, never a block: a light part packed in a heavy crate is unusual
+  // but it does happen, and the operator is the one who knows the packing.
+  const grossBelowNet =
+    netWeight.trim() !== "" &&
+    grossWeight.trim() !== "" &&
+    Number.isFinite(netValue) &&
+    Number.isFinite(grossValue) &&
+    grossValue < netValue;
+
+  const originalNet = textOf(seed.netWeight);
+  const originalGross = textOf(seed.grossWeight);
+  const originalSize = textOf(seed.packingSize);
+  const originalContainer = textOf(seed.containerQty);
+  const netChanged = netWeight.trim() !== originalNet.trim();
+  const grossChanged = grossWeight.trim() !== originalGross.trim();
+  const sizeChanged = packingSize.trim() !== originalSize.trim();
+  const containerChanged = containerQty.trim() !== originalContainer.trim();
 
   return (
     <div className="space-y-5">
@@ -462,6 +563,108 @@ export function AdminProductEditor({
           <MaterialIcon name="add" className="text-[16px]" />
           增加一行
         </button>
+      </section>
+
+      <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
+        <h2 className="mb-1 flex items-center gap-2 text-headline-md text-on-surface">
+          <MaterialIcon name="scale" className="text-primary" />
+          {copy("packingTitle", "物流参数")}
+        </h2>
+        <p className="mb-4 text-body-sm text-on-surface-variant">
+          {copy(
+            "packingLead",
+            "客户询价最常问这三件事：这件多重？箱子多大？一个柜装多少？四项都留空时前台不显示「包装与物流」区块，也等于清除该产品的覆盖。",
+          )}
+        </p>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="flex items-center gap-2 text-technical-data text-on-surface-variant">
+              {copy("netWeight", "净重")}
+              {changedChip(netChanged)}
+            </span>
+            <span className="flex items-center gap-2">
+              <input
+                value={netWeight}
+                onChange={(event) => setNetWeight(event.target.value)}
+                inputMode="decimal"
+                placeholder={copy("weightHint", "如 24.5")}
+                className={inputClass}
+              />
+              <span className="shrink-0 text-body-sm text-on-surface-variant">kg</span>
+            </span>
+            {netChanged ? (
+              <span className="block text-body-sm text-on-surface-variant/80">
+                原始：{originalNet || "无"}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="block space-y-1">
+            <span className="flex items-center gap-2 text-technical-data text-on-surface-variant">
+              {copy("grossWeight", "毛重")}
+              {changedChip(grossChanged)}
+            </span>
+            <span className="flex items-center gap-2">
+              <input
+                value={grossWeight}
+                onChange={(event) => setGrossWeight(event.target.value)}
+                inputMode="decimal"
+                placeholder={copy("weightHint", "如 24.5")}
+                className={inputClass}
+              />
+              <span className="shrink-0 text-body-sm text-on-surface-variant">kg</span>
+            </span>
+            {grossChanged ? (
+              <span className="block text-body-sm text-on-surface-variant/80">
+                原始：{originalGross || "无"}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="block space-y-1">
+            <span className="flex items-center gap-2 text-technical-data text-on-surface-variant">
+              {copy("packingSize", "包装尺寸")}
+              {changedChip(sizeChanged)}
+            </span>
+            <input
+              value={packingSize}
+              onChange={(event) => setPackingSize(event.target.value)}
+              maxLength={60}
+              placeholder={copy("packingSizeHint", "如 1200×800×900 mm")}
+              className={inputClass}
+            />
+            {sizeChanged ? (
+              <span className="block text-body-sm text-on-surface-variant/80">
+                原始：{originalSize || "无"}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="block space-y-1">
+            <span className="flex items-center gap-2 text-technical-data text-on-surface-variant">
+              {copy("containerQty", "装柜量")}
+              {changedChip(containerChanged)}
+            </span>
+            <input
+              value={containerQty}
+              onChange={(event) => setContainerQty(event.target.value)}
+              maxLength={120}
+              placeholder={copy("containerQtyHint", "如 20GP: 24 pcs / 40HQ: 56 pcs")}
+              className={inputClass}
+            />
+            {containerChanged ? (
+              <span className="block text-body-sm text-on-surface-variant/80">
+                原始：{originalContainer || "无"}
+              </span>
+            ) : null}
+          </label>
+        </div>
+        {grossBelowNet ? (
+          <p className="mt-4 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900">
+            <MaterialIcon name="warning" className="text-[18px]" />
+            <span>{copy("grossLessThanNet", "毛重小于净重，请复核后再保存。")}</span>
+          </p>
+        ) : null}
       </section>
 
       {error ? (

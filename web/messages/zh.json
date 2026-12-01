@@ -225,7 +225,13 @@
     "waterPortPosition": "水口位置",
     "portSize": "接口尺寸",
     "engine": "配套发动机",
-    "remark": "备注"
+    "remark": "备注",
+    "packingTitle": "包装与物流",
+    "netWeight": "净重",
+    "grossWeight": "毛重",
+    "packingSize": "包装尺寸",
+    "containerQty": "装柜量",
+    "packingNote": "以上为参考值，实际以出货通知为准。"
   },
   "quality": {
     "title": "质量控制与物流",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "{brand} 配件分类",
     "listSeparator": "、",
     "brandPageLink": "查看 {brand} 品牌页"
+  },
+  "admin": {
+    "packingTitle": "物流参数",
+    "packingLead": "客户询价最常问这三件事：这件多重？箱子多大？一个柜装多少？四项都留空时前台不显示「包装与物流」区块，也等于清除该产品的覆盖。",
+    "netWeight": "净重",
+    "grossWeight": "毛重",
+    "packingSize": "包装尺寸",
+    "containerQty": "装柜量",
+    "weightHint": "如 24.5",
+    "packingSizeHint": "如 1200×800×900 mm",
+    "containerQtyHint": "如 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "毛重小于净重，请复核后再保存。",
+    "changed": "已修改",
+    "original": "原始"
   }
 }

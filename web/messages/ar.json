@@ -225,7 +225,13 @@
     "waterPortPosition": "موضع المنافذ",
     "portSize": "مقاس المنفذ",
     "engine": "المحرك",
-    "remark": "ملاحظة"
+    "remark": "ملاحظة",
+    "packingTitle": "التغليف واللوجستيات",
+    "netWeight": "الوزن الصافي",
+    "grossWeight": "الوزن الإجمالي",
+    "packingSize": "أبعاد التغليف",
+    "containerQty": "كمية الحمولة",
+    "packingNote": "هذه القيم للاسترشاد فقط، ويُعتمد إشعار الشحن."
   },
   "quality": {
     "title": "الجودة والشحن",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "قطع {brand} حسب الفئة",
     "listSeparator": "، ",
     "brandPageLink": "صفحة العلامة {brand}"
+  },
+  "admin": {
+    "packingTitle": "التغليف واللوجستيات",
+    "packingLead": "الأسئلة الثلاثة الأكثر شيوعًا: كم يزن القطعة؟ ما حجم الصندوق؟ كم قطعة تتسع في الحاوية؟ ترك الحقول الأربعة فارغة يخفي القسم في الموقع ويمسح بيانات التغليف لهذا المنتج.",
+    "netWeight": "الوزن الصافي",
+    "grossWeight": "الوزن الإجمالي",
+    "packingSize": "أبعاد التغليف",
+    "containerQty": "كمية الحمولة",
+    "weightHint": "مثال 24.5",
+    "packingSizeHint": "مثال 1200×800×900 مم",
+    "containerQtyHint": "مثال 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "الوزن الإجمالي أقل من الوزن الصافي، يرجى المراجعة قبل الحفظ.",
+    "changed": "تم التعديل",
+    "original": "الأصلي"
   }
 }

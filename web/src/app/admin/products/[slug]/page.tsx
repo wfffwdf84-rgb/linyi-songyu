@@ -6,6 +6,7 @@ import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { getAdminSession, requireRole } from "@/lib/admin-auth";
 import { getAdminProduct, getBaseProduct, getOverlayStatus } from "@/lib/catalog";
 import { getCategory } from "@/lib/data/categories";
+import { loadRawMessages } from "@/i18n/messages";
 import type { CatalogProduct } from "@/lib/product-store";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,10 @@ function baseValues(base: CatalogProduct) {
     inStock: base.inStock,
     price: base.price ?? null,
     oemNumbers: base.oemNumbers ?? [],
+    netWeight: base.netWeight,
+    grossWeight: base.grossWeight,
+    packingSize: base.packingSize,
+    containerQty: base.containerQty,
   };
 }
 
@@ -55,6 +60,9 @@ export default async function AdminProductEditPage({ params }: Props) {
   const base = await getBaseProduct(slug);
   if (!product || !base) notFound();
   const overlayStatus = await getOverlayStatus();
+  // The panel is Chinese-only, but its packing labels come from the shipped
+  // message bundle so the same wording exists in every locale.
+  const adminCopy = ((await loadRawMessages("zh")).admin ?? {}) as Record<string, string>;
 
   return (
     <div className="space-y-5">
@@ -112,8 +120,13 @@ export default async function AdminProductEditPage({ params }: Props) {
           oemNumbers: product.oemNumbers ?? [],
           isNew: product.isNew,
           price: product.price ?? null,
+          netWeight: product.netWeight,
+          grossWeight: product.grossWeight,
+          packingSize: product.packingSize,
+          containerQty: product.containerQty,
         }}
         seed={baseValues(base)}
+        labels={adminCopy}
       />
 
       <p className="text-body-sm text-on-surface-variant">

@@ -225,7 +225,13 @@
     "waterPortPosition": "Posición de las bocas",
     "portSize": "Tamaño de las bocas",
     "engine": "Motor",
-    "remark": "Observación"
+    "remark": "Observación",
+    "packingTitle": "Embalaje y logística",
+    "netWeight": "Peso neto",
+    "grossWeight": "Peso bruto",
+    "packingSize": "Dimensiones del embalaje",
+    "containerQty": "Carga por contenedor",
+    "packingNote": "Estos valores son solo de referencia; prevalece el aviso de embarque."
   },
   "quality": {
     "title": "Calidad y logística",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "Repuestos {brand} por categoría",
     "listSeparator": ", ",
     "brandPageLink": "Ver la página de la marca {brand}"
+  },
+  "admin": {
+    "packingTitle": "Embalaje y logística",
+    "packingLead": "Las tres preguntas de los compradores: cuánto pesa cada pieza, qué tamaño tiene la caja y cuántas caben en un contenedor. Deje los cuatro campos vacíos para ocultar el bloque público y borrar los datos de embalaje de este producto.",
+    "netWeight": "Peso neto",
+    "grossWeight": "Peso bruto",
+    "packingSize": "Dimensiones del embalaje",
+    "containerQty": "Carga por contenedor",
+    "weightHint": "p. ej. 24,5",
+    "packingSizeHint": "p. ej. 1200×800×900 mm",
+    "containerQtyHint": "p. ej. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "El peso bruto es menor que el peso neto; revíselo antes de guardar.",
+    "changed": "Modificado",
+    "original": "Original"
   }
 }

@@ -87,6 +87,22 @@ export default async function ProductPage({ params }: PageProps) {
       ? "/images/factory/cmm-radiator.webp"
       : "/images/factory/cmm-inspection.webp";
   const oemNumbers = product.oemNumbers ?? (product.oemPart ? [product.oemPart] : []);
+  // Only the fields the operator filled in are listed; a row of dashes would be
+  // worse than no block at all.
+  const packingRows = [
+    product.netWeight !== undefined
+      ? { key: "netWeight", label: t("netWeight"), value: `${product.netWeight} kg` }
+      : null,
+    product.grossWeight !== undefined
+      ? { key: "grossWeight", label: t("grossWeight"), value: `${product.grossWeight} kg` }
+      : null,
+    product.packingSize
+      ? { key: "packingSize", label: t("packingSize"), value: product.packingSize }
+      : null,
+    product.containerQty
+      ? { key: "containerQty", label: t("containerQty"), value: product.containerQty }
+      : null,
+  ].filter((row): row is { key: string; label: string; value: string } => row !== null);
 
   return (
     <SiteShell showFloatingActions={false} hideBottomNav>
@@ -245,6 +261,41 @@ export default async function ProductPage({ params }: PageProps) {
                 </tbody>
               </table>
             </div>
+
+            {/* Packing and freight data answers the three questions a B2B buyer
+                asks before booking sea freight. The block only exists when the
+                operator has entered something: an empty table would read as
+                "we do not know", which is what the seed catalogue means. */}
+            {packingRows.length > 0 ? (
+              <section className="mt-6">
+                <h2 className="mb-3 flex items-center gap-2 text-headline-md text-on-surface">
+                  <MaterialIcon name="package_2" />
+                  {t("packingTitle")}
+                </h2>
+                <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                  <table className="w-full border-collapse text-left">
+                    <tbody>
+                      {packingRows.map((row, i) => (
+                        <tr
+                          key={row.key}
+                          className="border-b border-outline-variant last:border-0"
+                        >
+                          <th className="w-1/3 bg-surface-container-high px-4 py-3 text-technical-data text-on-surface-variant">
+                            {row.label}
+                          </th>
+                          <td
+                            className={`px-4 py-3 text-body-sm text-on-surface ${i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"}`}
+                          >
+                            {row.value}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-2 text-body-sm text-on-surface-variant">{t("packingNote")}</p>
+              </section>
+            ) : null}
           </div>
 
           <div>

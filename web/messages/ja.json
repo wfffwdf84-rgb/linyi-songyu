@@ -225,7 +225,13 @@
     "waterPortPosition": "ポート位置",
     "portSize": "ポートサイズ",
     "engine": "エンジン",
-    "remark": "備考"
+    "remark": "備考",
+    "packingTitle": "梱包・物流",
+    "netWeight": "正味重量",
+    "grossWeight": "総重量",
+    "packingSize": "梱包サイズ",
+    "containerQty": "コンテナ積載数",
+    "packingNote": "上記は参考値です。実際の出荷通知を優先します。"
   },
   "quality": {
     "title": "品質・物流",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "{brand} の部品カテゴリ",
     "listSeparator": "、",
     "brandPageLink": "{brand} のブランドページを見る"
+  },
+  "admin": {
+    "packingTitle": "梱包・物流",
+    "packingLead": "バイヤーが必ず聞く3つ：1個の重量、箱の大きさ、1コンテナの積載数。4項目すべて空にすると、サイトの表示を隠し、この製品の梱包データを消去します。",
+    "netWeight": "正味重量",
+    "grossWeight": "総重量",
+    "packingSize": "梱包サイズ",
+    "containerQty": "コンテナ積載数",
+    "weightHint": "例 24.5",
+    "packingSizeHint": "例 1200×800×900 mm",
+    "containerQtyHint": "例 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "総重量が正味重量を下回っています。保存前にご確認ください。",
+    "changed": "変更あり",
+    "original": "変更なし"
   }
 }

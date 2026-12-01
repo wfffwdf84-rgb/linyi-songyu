@@ -14,6 +14,7 @@ import {
   type CatalogProduct,
   type NewProduct,
   type OverlayReadStatus,
+  type PackingFields,
   type ProductOverride,
   type ProductPrice,
 } from "@/lib/product-store";
@@ -31,12 +32,19 @@ export type AdminProduct = CatalogProduct & {
 };
 
 /**
+ * A product as a visitor sees it: the seed entry (or a panel-created record)
+ * with its override applied and every internal field removed. Packing data is
+ * public - it is the freight answer buyers ask for - so it stays in this shape.
+ */
+export type PublicProduct = Product & PackingFields;
+
+/**
  * Drops every internal-only field. This is the single place where price leaves
  * the catalogue: the public loaders return products that simply do not have the
  * property, so no page, JSON-LD block or search index can leak it even by
  * accident.
  */
-function toPublicProduct(product: AdminProduct): Product {
+function toPublicProduct(product: AdminProduct): PublicProduct {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropping the internal fields is the whole point
   const { price: _price, hidden: _hidden, overridden: _overridden, isNew: _isNew, ...visible } =
     product;
@@ -121,9 +129,9 @@ export const getOverlayStatus = cache(async (): Promise<OverlayReadStatus> => {
 });
 
 /** Everything a visitor may see: hidden products removed, prices stripped. */
-export const getPublicProducts = cache(async (): Promise<Product[]> => {
+export const getPublicProducts = cache(async (): Promise<PublicProduct[]> => {
   const all = await getAdminProducts();
-  const visible: Product[] = [];
+  const visible: PublicProduct[] = [];
   for (const product of all) {
     if (product.hidden) continue;
     visible.push(toPublicProduct(product));
@@ -148,7 +156,7 @@ export const getPublicProductsByCategory = cache(async (categorySlug: string): P
 });
 
 export const getPublicProduct = cache(
-  async (categorySlug: string, slug: string): Promise<Product | null> => {
+  async (categorySlug: string, slug: string): Promise<PublicProduct | null> => {
     const list = await getPublicProducts();
     return (
       list.find((product) => product.categorySlug === categorySlug && product.slug === slug) ?? null

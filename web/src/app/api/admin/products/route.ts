@@ -32,6 +32,11 @@ const STATUS: Record<string, number> = {
   invalid_image: 400,
   invalid_compatible: 400,
   invalid_oem_numbers: 400,
+  // One code per packing field so the panel can point at the offending box.
+  invalid_net_weight: 400,
+  invalid_gross_weight: 400,
+  invalid_packing_size: 400,
+  invalid_container_qty: 400,
   slug_taken: 409,
   part_number_taken: 409,
   too_many_products: 409,
@@ -49,6 +54,21 @@ function failure(error: unknown) {
   }
   console.error("admin products request failed", error);
   return NextResponse.json({ ok: false, error: "unavailable" }, { status: 500 });
+}
+
+/** The packing fields as they travel in the internal JSON: absent means unset. */
+function packingOf(product: {
+  netWeight?: number;
+  grossWeight?: number;
+  packingSize?: string;
+  containerQty?: string;
+}) {
+  return {
+    netWeight: product.netWeight ?? null,
+    grossWeight: product.grossWeight ?? null,
+    packingSize: product.packingSize ?? "",
+    containerQty: product.containerQty ?? "",
+  };
 }
 
 export async function GET(request: Request) {
@@ -84,6 +104,7 @@ export async function GET(request: Request) {
         isNew: product.isNew,
         // Price is part of this response on purpose: it is the internal view.
         price: product.price ?? null,
+        ...packingOf(product),
       })),
     },
     { headers: { "Cache-Control": "no-store" } },
@@ -183,6 +204,7 @@ export async function PATCH(request: Request) {
           hidden: override.hidden === true,
           overridden: Object.keys(override).length > 0,
           price: merged.price ?? null,
+          ...packingOf(merged),
         },
       },
       { headers: { "Cache-Control": "no-store" } },

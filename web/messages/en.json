@@ -225,7 +225,13 @@
     "waterPortPosition": "Port Position",
     "portSize": "Port Size",
     "engine": "Engine",
-    "remark": "Remark"
+    "remark": "Remark",
+    "packingTitle": "Packing & Logistics",
+    "netWeight": "Net Weight",
+    "grossWeight": "Gross Weight",
+    "packingSize": "Packing Size",
+    "containerQty": "Container Loading",
+    "packingNote": "These figures are for reference only. The shipping notice governs."
   },
   "quality": {
     "title": "Quality Control & Logistics",
@@ -554,5 +560,19 @@
     "categoryLinksTitle": "{brand} parts by category",
     "listSeparator": ", ",
     "brandPageLink": "View the {brand} brand page"
+  },
+  "admin": {
+    "packingTitle": "Packing & logistics",
+    "packingLead": "The three questions buyers ask: how heavy is one piece, how big is the carton, how many fit in a container. Leave all four empty to hide the public block and clear this product's packing data.",
+    "netWeight": "Net weight",
+    "grossWeight": "Gross weight",
+    "packingSize": "Packing size",
+    "containerQty": "Container loading",
+    "weightHint": "e.g. 24.5",
+    "packingSizeHint": "e.g. 1200x800x900 mm",
+    "containerQtyHint": "e.g. 20GP: 24 pcs / 40HQ: 56 pcs",
+    "grossLessThanNet": "Gross weight is lower than net weight - please double-check before saving.",
+    "changed": "Modified",
+    "original": "Original"
   }
 }
