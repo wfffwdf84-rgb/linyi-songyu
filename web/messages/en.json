@@ -239,7 +239,8 @@
     "grossWeight": "Gross Weight",
     "packingSize": "Packing Size",
     "containerQty": "Container Loading",
-    "packingNote": "These figures are for reference only. The shipping notice governs."
+    "packingNote": "These figures are for reference only. The shipping notice governs.",
+    "noPhotoNote": "No photo for this model yet — quote by part number"
   },
   "quality": {
     "title": "Quality Control & Logistics",

@@ -239,7 +239,8 @@
     "grossWeight": "Berat Kasar",
     "packingSize": "Saiz Pembungkusan",
     "containerQty": "Muatan Kontena",
-    "packingNote": "Angka ini hanya rujukan; notis penghantaran yang terpakai."
+    "packingNote": "Angka ini hanya rujukan; notis penghantaran yang terpakai.",
+    "noPhotoNote": "Tiada foto untuk model ini lagi — minta sebut harga mengikut nombor bahagian"
   },
   "quality": {
     "title": "Kualiti & logistik",

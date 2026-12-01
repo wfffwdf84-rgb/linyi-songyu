@@ -239,7 +239,8 @@
     "grossWeight": "Trọng lượng cả bì",
     "packingSize": "Kích thước đóng gói",
     "containerQty": "Số lượng mỗi container",
-    "packingNote": "Thông số chỉ để tham khảo, thông báo xuất hàng là căn cứ chính thức."
+    "packingNote": "Thông số chỉ để tham khảo, thông báo xuất hàng là căn cứ chính thức.",
+    "noPhotoNote": "Chưa có ảnh thực tế cho mẫu này — báo giá theo mã phụ tùng"
   },
   "quality": {
     "title": "Chất lượng & logistics",

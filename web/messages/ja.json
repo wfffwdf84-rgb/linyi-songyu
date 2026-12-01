@@ -239,7 +239,8 @@
     "grossWeight": "総重量",
     "packingSize": "梱包サイズ",
     "containerQty": "コンテナ積載数",
-    "packingNote": "上記は参考値です。実際の出荷通知を優先します。"
+    "packingNote": "上記は参考値です。実際の出荷通知を優先します。",
+    "noPhotoNote": "この形式の実写画像はまだありません — 型番でお見積りいただけます"
   },
   "quality": {
     "title": "品質・物流",

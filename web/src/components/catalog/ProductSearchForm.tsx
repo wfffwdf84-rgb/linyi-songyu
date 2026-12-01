@@ -6,7 +6,8 @@ import { useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { cn } from "@/lib/utils";
-import { productImageSource } from "@/lib/product-image";
+import { hasProductPhoto, productImageSource } from "@/lib/product-image";
+import { ModelOnlyPhoto } from "@/components/product/ModelOnlyPhoto";
 import type { ProductSearchHit } from "@/lib/data/products";
 
 /** The API localises the name before it reaches the browser. */
@@ -188,15 +189,24 @@ export function ProductSearchForm({
                   router.push(item.href);
                 }}
               >
-                <Image
-                  src={productImageSource(item.image)}
-                  alt=""
-                  width={40}
-                  height={40}
-                  quality={100}
-                  unoptimized
-                  className="h-10 w-10 shrink-0 rounded border border-outline-variant bg-white object-contain"
-                />
+                {hasProductPhoto(item.image) ? (
+                  <Image
+                    src={productImageSource(item.image)}
+                    alt=""
+                    width={40}
+                    height={40}
+                    quality={100}
+                    unoptimized
+                    className="h-10 w-10 shrink-0 rounded border border-outline-variant bg-white object-contain"
+                  />
+                ) : (
+                  <ModelOnlyPhoto
+                    partNumber={item.partNumber}
+                    maxChars={18}
+                    className="h-10 w-10 shrink-0 rounded border border-outline-variant"
+                    textClassName="px-0.5 text-[8px] leading-[1.1]"
+                  />
+                )}
                 <span className="min-w-0">
                   <span className="block truncate text-technical-data text-on-surface">{item.partNumber}</span>
                   <span className="block truncate text-sm text-on-surface-variant">

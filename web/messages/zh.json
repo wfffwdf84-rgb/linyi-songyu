@@ -239,7 +239,8 @@
     "grossWeight": "毛重",
     "packingSize": "包装尺寸",
     "containerQty": "装柜量",
-    "packingNote": "以上为参考值，实际以出货通知为准。"
+    "packingNote": "以上为参考值，实际以出货通知为准。",
+    "noPhotoNote": "该型号暂无实拍图，可按型号询价"
   },
   "quality": {
     "title": "质量控制与物流",

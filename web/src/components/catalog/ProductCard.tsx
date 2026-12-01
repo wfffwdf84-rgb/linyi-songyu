@@ -9,7 +9,9 @@ import { loc } from "@/lib/locale";
 import { AddToQuoteButton } from "@/components/quote/AddToQuoteButton";
 import { addToQuoteButtonClass } from "@/lib/quote-button";
 import { rememberProduct, saveScroll } from "@/lib/scroll-memory";
-import { productImageSource } from "@/lib/product-image";
+import { hasProductPhoto, productImageSource } from "@/lib/product-image";
+import { ModelOnlyPhoto } from "@/components/product/ModelOnlyPhoto";
+import { cn } from "@/lib/utils";
 import { productName, productDescription, tr } from "@/lib/translated";
 
 type ProductCardProps = {
@@ -25,6 +27,11 @@ export function ProductCard({ product }: ProductCardProps) {
   // A buyer who knows the core size can check it without opening the product;
   // a row whose size does not parse simply shows nothing here.
   const size = formatDimensions(dimensionsFromSpecs(product.specs));
+  // No photograph: the thumbnail keeps its box and shows the part number, which
+  // is what the buyer actually searches for. Longer models step down a size so
+  // they stay inside the card.
+  const model = product.partNumber.trim();
+  const longModel = model.length > 14;
 
   return (
     <article
@@ -32,15 +39,26 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group flex flex-col rounded border border-outline-variant bg-surface-container-lowest transition-shadow hover:shadow-lg"
     >
       <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-outline-variant bg-white p-2 md:h-72 md:p-4">
-        <Image
-          src={productImageSource(product.image)}
-          alt={name}
-          width={400}
-          height={300}
-          className="mx-auto h-full w-auto max-h-full max-w-full object-contain object-center"
-          quality={100}
-          unoptimized
-        />
+        {hasProductPhoto(product.image) ? (
+          <Image
+            src={productImageSource(product.image)}
+            alt={name}
+            width={400}
+            height={300}
+            className="mx-auto h-full w-auto max-h-full max-w-full object-contain object-center"
+            quality={100}
+            unoptimized
+          />
+        ) : (
+          <ModelOnlyPhoto
+            partNumber={model}
+            className="rounded"
+            textClassName={cn(
+              "px-1 leading-snug",
+              longModel ? "text-[11px] md:text-sm" : "text-sm md:text-lg",
+            )}
+          />
+        )}
       </div>
       <div className="flex flex-1 flex-col p-3 md:p-4">
         <div className="mb-0.5 truncate text-[11px] text-on-surface-variant md:mb-1 md:text-technical-data">

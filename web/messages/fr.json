@@ -239,7 +239,8 @@
     "grossWeight": "Poids brut",
     "packingSize": "Dimensions du colis",
     "containerQty": "Chargement conteneur",
-    "packingNote": "Ces valeurs sont indicatives ; l'avis d'expédition fait foi."
+    "packingNote": "Ces valeurs sont indicatives ; l'avis d'expédition fait foi.",
+    "noPhotoNote": "Pas encore de photo pour ce modèle — demandez un devis par référence"
   },
   "quality": {
     "title": "Qualité & logistique",

@@ -239,7 +239,8 @@
     "grossWeight": "총중량",
     "packingSize": "포장 치수",
     "containerQty": "컨테이너 적재량",
-    "packingNote": "위 값은 참고용이며, 실제 출하 통지서를 기준으로 합니다."
+    "packingNote": "위 값은 참고용이며, 실제 출하 통지서를 기준으로 합니다.",
+    "noPhotoNote": "이 모델은 실사진이 아직 없습니다 — 부품 번호로 견적을 문의하세요"
   },
   "quality": {
     "title": "품질 및 물류",

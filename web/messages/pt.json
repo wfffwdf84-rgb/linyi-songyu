@@ -239,7 +239,8 @@
     "grossWeight": "Peso bruto",
     "packingSize": "Dimensões da embalagem",
     "containerQty": "Carga por contentor",
-    "packingNote": "Estes valores são apenas de referência; o aviso de expedição prevalece."
+    "packingNote": "Estes valores são apenas de referência; o aviso de expedição prevalece.",
+    "noPhotoNote": "Ainda sem foto deste modelo — solicite cotação pelo número da peça"
   },
   "quality": {
     "title": "Qualidade e logística",

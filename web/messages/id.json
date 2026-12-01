@@ -239,7 +239,8 @@
     "grossWeight": "Berat Kotor",
     "packingSize": "Ukuran Kemasan",
     "containerQty": "Muatan Kontainer",
-    "packingNote": "Angka ini hanya referensi; pemberitahuan pengiriman yang berlaku."
+    "packingNote": "Angka ini hanya referensi; pemberitahuan pengiriman yang berlaku.",
+    "noPhotoNote": "Belum ada foto untuk model ini — minta penawaran berdasarkan nomor part"
   },
   "quality": {
     "title": "Mutu & logistik",

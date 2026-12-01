@@ -17,7 +17,8 @@ import { routing } from "@/i18n/routing";
 import { AddToQuoteButton } from "@/components/quote/AddToQuoteButton";
 import { ProductBackButton } from "@/components/product/ProductBackButton";
 import { addToQuoteButtonClass } from "@/lib/quote-button";
-import { productImageSource } from "@/lib/product-image";
+import { productImageSource, hasProductPhoto } from "@/lib/product-image";
+import { cn } from "@/lib/utils";
 import { localePath, pageAlternates } from "@/lib/locales";
 import { absoluteImageUrl, socialCard } from "@/lib/social-card";
 import { brandListLabel } from "@/lib/brand-names";
@@ -79,6 +80,12 @@ export default async function ProductPage({ params }: PageProps) {
   const tNav = await getTranslations("nav");
   const name = productName(locale, product.name);
   const description = productDescription(locale, product.description, product.name);
+  // Imported parts often have no photograph. Their page keeps the 4:3 photo box
+  // and shows the part number instead of a grey placeholder, so nothing about
+  // the page moves; the box is the same whichever branch renders.
+  const hasPhoto = hasProductPhoto(product.image);
+  const model = product.partNumber.trim();
+  const longModel = model.length > 20;
   const productUrl = `${siteConfig.url}${localePath(locale, `/parts/${categorySlug}/${slug}`)}`;
   // The CMM photo shows a radiator on radiator pages and a transmission housing
   // everywhere else, so the QC shot matches the part being described.
@@ -152,16 +159,38 @@ export default async function ProductPage({ params }: PageProps) {
         <div className="mb-16 grid grid-cols-1 gap-gutter md:grid-cols-12">
           <div className="flex flex-col gap-4 md:col-span-7">
             <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
-              <Image
-                src={productImageSource(product.image)}
-                alt={name}
-                fill
-                quality={100}
-                unoptimized
-                className="object-contain object-center p-4"
-                sizes="(max-width: 768px) 100vw, 60vw"
-                priority
-              />
+              {hasPhoto ? (
+                <Image
+                  src={productImageSource(product.image)}
+                  alt={name}
+                  fill
+                  quality={100}
+                  unoptimized
+                  className="object-contain object-center p-4"
+                  sizes="(max-width: 768px) 100vw, 60vw"
+                  priority
+                />
+              ) : (
+                <div
+                  data-product-model-only
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-container-low px-6 py-4 text-center"
+                >
+                  <p
+                    className={cn(
+                      "max-w-full font-technical font-semibold leading-tight tracking-tight break-words text-on-surface",
+                      longModel ? "text-[24px]" : "text-[32px] md:text-[40px]",
+                    )}
+                  >
+                    {model}
+                  </p>
+                  <p className="line-clamp-2 max-w-full text-sm leading-snug text-on-surface-variant">
+                    {name}
+                  </p>
+                  <p className="max-w-full text-xs leading-snug text-outline">
+                    {t("noPhotoNote")}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
