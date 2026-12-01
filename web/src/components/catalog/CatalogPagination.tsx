@@ -9,6 +9,9 @@ type CatalogPaginationProps = {
   slug: string;
   brand?: string;
   filters: string[];
+  /** Core-size buckets, kept on every page link. */
+  width?: string;
+  height?: string;
   page: number;
   pageCount: number;
   /** Products in the whole filtered list, not just this page. */
@@ -39,12 +42,15 @@ export async function CatalogPagination({
   slug,
   brand,
   filters,
+  width,
+  height,
   page,
   pageCount,
   total,
 }: CatalogPaginationProps) {
   const t = await getTranslations({ locale, namespace: "catalog" });
-  const href = (target: number) => buildCategoryHref(slug, { brand, filters, page: target });
+  const href = (target: number) =>
+    buildCategoryHref(slug, { brand, filters, width, height, page: target });
 
   return (
     <nav

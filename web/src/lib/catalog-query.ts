@@ -1,5 +1,10 @@
 import { brandKey, canonicalBrandName } from "@/lib/brand-names";
 import { filterProducts, type Product } from "@/lib/data/products";
+import {
+  dimensionsFromSpecs,
+  matchesDimensionRange,
+  type DimensionRange,
+} from "@/lib/dimension-filter";
 
 /**
  * Category listing query helpers.
@@ -25,6 +30,10 @@ export type BrandFacet = {
 export type CatalogSelection = {
   brand?: string;
   filters: string[];
+  /** Core width bucket id, e.g. `600-800`; see dimension-filter. */
+  width?: string;
+  /** Core height bucket id, e.g. `800-1000`. */
+  height?: string;
 };
 
 export type CatalogPage<T> = {
@@ -112,6 +121,46 @@ export function filterCatalogProducts(
   return list;
 }
 
+/**
+ * The core width and height of every product that states one. Products with no
+ * size keep a null so the counts and the filter can both tell "unknown" apart
+ * from "out of range".
+ */
+export function dimensionAxes(products: readonly Product[]): {
+  widths: (number | null)[];
+  heights: (number | null)[];
+} {
+  const widths: (number | null)[] = [];
+  const heights: (number | null)[] = [];
+  for (const product of products) {
+    const dimensions = dimensionsFromSpecs(product.specs);
+    widths.push(dimensions?.width ?? null);
+    heights.push(dimensions?.height ?? null);
+  }
+  return { widths, heights };
+}
+
+/**
+ * Applies the size selection. A product whose size could not be parsed is
+ * excluded as soon as any size bucket is chosen - it cannot be shown to match -
+ * which is why the listing states that only sized products are listed.
+ */
+export function filterByDimensionRanges(
+  products: readonly Product[],
+  width: DimensionRange | null,
+  height: DimensionRange | null,
+): Product[] {
+  if (!width && !height) return [...products];
+  return products.filter((product) => {
+    const dimensions = dimensionsFromSpecs(product.specs);
+    if (!dimensions) return false;
+    return (
+      matchesDimensionRange(dimensions.width, width) &&
+      matchesDimensionRange(dimensions.height, height)
+    );
+  });
+}
+
 /** Slices one page out of a filtered list, clamping the requested page. */
 export function paginate<T>(
   list: T[],
@@ -127,8 +176,10 @@ export function paginate<T>(
 
 /**
  * The one place that writes a category listing URL. Page one is left out so a
- * cleared filter and a first page share the same clean address, and ``brand``
- * is written as its canonical key so one brand has exactly one address.
+ * cleared filter and a first page share the same clean address, ``brand`` is
+ * written as its canonical key so one brand has exactly one address, and the
+ * core-size buckets (`w`, `h`) travel with the rest of the selection so a size
+ * link keeps the brand and facet the visitor had chosen.
  */
 export function buildCategoryHref(slug: string, state: CatalogSelection & { page?: number } = { filters: [] }) {
   const encode = (value: string) => encodeURIComponent(value).replace(/%2C/gi, ",");
@@ -136,6 +187,10 @@ export function buildCategoryHref(slug: string, state: CatalogSelection & { page
   const brand = state.brand ? brandKey(state.brand) : "";
   if (brand) params.push(`brand=${encode(brand)}`);
   if (state.filters.length > 0) params.push(`filter=${state.filters.map(encode).join(",")}`);
+  // Bucket ids are already URL-safe (`600-800`, `1200-plus`), but they are
+  // encoded anyway so an unknown hand-typed value cannot break the address.
+  if (state.width) params.push(`w=${encode(state.width)}`);
+  if (state.height) params.push(`h=${encode(state.height)}`);
   if (state.page && state.page > 1) params.push(`page=${state.page}`);
   const query = params.join("&");
   return query ? `/parts/${slug}?${query}` : `/parts/${slug}`;

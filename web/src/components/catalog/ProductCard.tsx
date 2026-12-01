@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/lib/data/products";
+import { dimensionsFromSpecs, formatDimensions } from "@/lib/dimension-filter";
 import { loc } from "@/lib/locale";
 import { AddToQuoteButton } from "@/components/quote/AddToQuoteButton";
 import { addToQuoteButtonClass } from "@/lib/quote-button";
@@ -21,6 +22,9 @@ export function ProductCard({ product }: ProductCardProps) {
   const tp = useTranslations("product");
   const href = `/parts/${product.categorySlug}/${product.slug}`;
   const name = productName(locale, product.name);
+  // A buyer who knows the core size can check it without opening the product;
+  // a row whose size does not parse simply shows nothing here.
+  const size = formatDimensions(dimensionsFromSpecs(product.specs));
 
   return (
     <article
@@ -45,9 +49,21 @@ export function ProductCard({ product }: ProductCardProps) {
         <h3 className="mb-2 line-clamp-2 text-sm font-bold leading-snug text-on-surface md:mb-3 md:text-headline-md">
           {name}
         </h3>
+        {size ? (
+          <p className="mb-2 text-[11px] text-on-surface-variant md:text-technical-data">
+            <span className="text-on-surface-variant">{tp("dimensions")}: </span>
+            <span className="font-semibold text-on-surface">{size} mm</span>
+          </p>
+        ) : null}
         <div className="mt-auto mb-4 hidden space-y-2 md:block">
           {product.specs
-            .filter((spec) => spec.labelKey !== "weight" && spec.labelKey !== "location")
+            .filter(
+              (spec) =>
+                spec.labelKey !== "weight" &&
+                spec.labelKey !== "location" &&
+                // The size already has its own line above.
+                spec.labelKey !== "dimensions",
+            )
             .map((spec) => (
             <div
               key={spec.labelKey}

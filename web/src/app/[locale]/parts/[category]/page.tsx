@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CategorySidebar } from "@/components/catalog/CategorySidebar";
 import { CatalogFilterBar } from "@/components/catalog/CatalogFilterBar";
 import { CatalogPagination } from "@/components/catalog/CatalogPagination";
+import { DimensionFilter } from "@/components/catalog/DimensionFilter";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductSearchForm } from "@/components/catalog/ProductSearchForm";
 import { SiteShell } from "@/components/layout/SiteShell";
@@ -16,6 +17,8 @@ import {
   CATALOG_PAGE_SIZE,
   brandFacets,
   buildCategoryHref,
+  dimensionAxes,
+  filterByDimensionRanges,
   filterCatalogProducts,
   firstParam,
   paginate,
@@ -23,6 +26,12 @@ import {
   parsePageParam,
   resolveBrandValue,
 } from "@/lib/catalog-query";
+import {
+  HEIGHT_RANGES,
+  WIDTH_RANGES,
+  countDimensionRanges,
+  findDimensionRange,
+} from "@/lib/dimension-filter";
 import { brandKey, brandLabel } from "@/lib/brand-names";
 import { localePath, pageAlternates } from "@/lib/locales";
 import { routing } from "@/i18n/routing";
@@ -35,6 +44,8 @@ type PageProps = {
     filter?: string | string[];
     page?: string | string[];
     q?: string | string[];
+    w?: string | string[];
+    h?: string | string[];
   }>;
 };
 
@@ -55,6 +66,8 @@ export async function generateMetadata({
   const query = await searchParams;
   const brand = firstParam(query.brand).trim();
   const q = firstParam(query.q).trim();
+  const width = findDimensionRange(WIDTH_RANGES, firstParam(query.w));
+  const height = findDimensionRange(HEIGHT_RANGES, firstParam(query.h));
   const requestedPage = parsePageParam(firstParam(query.page));
 
   const name = tr(locale, category.name.en, category.name.zh);
@@ -71,10 +84,10 @@ export async function generateMetadata({
   };
   const path = `/parts/${slug}`;
 
-  // A brand or search view is one slice of a single category, so there is
-  // nothing of its own to index: point crawlers at the clean category URL
-  // instead of generating hundreds of near-identical filtered pages.
-  if (brand || q) {
+  // A brand, search or core-size view is one slice of a single category, so
+  // there is nothing of its own to index: point crawlers at the clean category
+  // URL instead of generating hundreds of near-identical filtered pages.
+  if (brand || q || width || height) {
     return {
       ...copy,
       robots: { index: false, follow: true },
@@ -125,21 +138,31 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const activeBrand =
     resolveBrandValue(facets, brandParam) ?? (brandParam ? brandKey(brandParam) : undefined);
   const activeFilters = parseFilterParam(firstParam(query.filter));
+  const activeWidth = findDimensionRange(WIDTH_RANGES, firstParam(query.w));
+  const activeHeight = findDimensionRange(HEIGHT_RANGES, firstParam(query.h));
   const filtered = filterCatalogProducts(products, {
     brand: activeBrand,
     filters: activeFilters,
   });
+  // Size counts are taken before the size filter is applied, so each chip shows
+  // what its own link would list; every other facet stays as it is.
+  const axes = dimensionAxes(filtered);
+  const widthFacets = countDimensionRanges(axes.widths, WIDTH_RANGES);
+  const heightFacets = countDimensionRanges(axes.heights, HEIGHT_RANGES);
+  const withSize = axes.widths.filter((value) => value !== null).length;
+  const sized = filterByDimensionRanges(filtered, activeWidth, activeHeight);
   // Ordering stays whatever getPublicProductsByCategory returned; paging only
   // slices it, so page N+1 never reorders what page N showed.
   const { rows, page, pageCount, total } = paginate(
-    filtered,
+    sized,
     parsePageParam(firstParam(query.page)),
   );
 
   const categoryName = tr(locale, category.name.en, category.name.zh);
   const brandName = activeBrand ? brandLabel(activeBrand, locale) : undefined;
   const title = brandName ?? categoryName;
-  const hasSelection = Boolean(activeBrand) || activeFilters.length > 0;
+  const hasSelection =
+    Boolean(activeBrand) || activeFilters.length > 0 || Boolean(activeWidth) || Boolean(activeHeight);
 
   return (
     <SiteShell>
@@ -182,11 +205,25 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
               facets={facets}
               activeBrand={activeBrand}
               activeFilters={activeFilters}
+              activeWidth={activeWidth?.id}
+              activeHeight={activeHeight?.id}
               total={products.length}
               shown={total}
               page={page}
               pageCount={pageCount}
               toolbar={<ProductSearchForm />}
+            />
+            <DimensionFilter
+              locale={locale}
+              slug={slug}
+              widthFacets={widthFacets}
+              heightFacets={heightFacets}
+              activeWidth={activeWidth?.id}
+              activeHeight={activeHeight?.id}
+              activeBrand={activeBrand}
+              activeFilters={activeFilters}
+              withSize={withSize}
+              total={filtered.length}
             />
           </div>
 
@@ -218,6 +255,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
             slug={slug}
             brand={activeBrand}
             filters={activeFilters}
+            width={activeWidth?.id}
+            height={activeHeight?.id}
             page={page}
             pageCount={pageCount}
             total={total}

@@ -16,6 +16,9 @@ type CatalogFilterBarProps = {
   facets: BrandFacet[];
   activeBrand?: string;
   activeFilters: string[];
+  /** Core-size buckets; kept on every chip link so the two facets compose. */
+  activeWidth?: string;
+  activeHeight?: string;
   /** Products in the category, before filtering. */
   total: number;
   /** Products after the brand and facet filters. */
@@ -42,6 +45,8 @@ export async function CatalogFilterBar({
   facets,
   activeBrand,
   activeFilters,
+  activeWidth,
+  activeHeight,
   total,
   shown,
   page,
@@ -54,7 +59,9 @@ export async function CatalogFilterBar({
   // Brand chips are generated from the products now; the eight brand ids that
   // were hard-coded in the category data would only duplicate them.
   const facetFilters = filters.filter((filter) => !filter.id.startsWith("brand:"));
-  const hasSelection = Boolean(activeBrand) || activeFilters.length > 0;
+  const size = { width: activeWidth, height: activeHeight };
+  const hasSelection =
+    Boolean(activeBrand) || activeFilters.length > 0 || Boolean(activeWidth) || Boolean(activeHeight);
   const status =
     hasSelection
       ? [t("productTotal", { count: total }), t("productFiltered", { count: shown })]
@@ -80,7 +87,7 @@ export async function CatalogFilterBar({
         </div>
         <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto pe-1">
           <Link
-            href={buildCategoryHref(slug, { filters: activeFilters })}
+            href={buildCategoryHref(slug, { filters: activeFilters, ...size })}
             aria-current={activeBrand ? undefined : "page"}
             className={cn(
               "whitespace-nowrap px-3 py-1 text-xs font-bold",
@@ -95,7 +102,7 @@ export async function CatalogFilterBar({
             return (
               <Link
                 key={facet.value}
-                href={buildCategoryHref(slug, { brand: facet.value, filters: activeFilters })}
+                href={buildCategoryHref(slug, { brand: facet.value, filters: activeFilters, ...size })}
                 aria-current={selected ? "page" : undefined}
                 className={cn(
                   "whitespace-nowrap px-3 py-1 text-xs font-bold",
@@ -122,7 +129,7 @@ export async function CatalogFilterBar({
               return (
                 <Link
                   key={filter.id}
-                  href={buildCategoryHref(slug, { brand: activeBrand, filters: next })}
+                  href={buildCategoryHref(slug, { brand: activeBrand, filters: next, ...size })}
                   aria-current={selected ? "page" : undefined}
                   className={cn(
                     "whitespace-nowrap px-3 py-1 text-xs font-bold",

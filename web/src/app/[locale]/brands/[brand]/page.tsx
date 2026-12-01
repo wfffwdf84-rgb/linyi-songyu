@@ -42,10 +42,12 @@ async function brandCopy(locale: string, brand: string) {
   const t = await getTranslations({ locale, namespace: "brands" });
   const name = brandLabel(summary.key, locale);
   /**
-   * "Radiators & Cooling Parts" is only true when every listed product of the
-   * brand is a radiator or an intercooler. SDLG, for example, has 72 parts that
-   * are neither, so its page is "SDLG Parts" and the cooling groups are listed
-   * below it - otherwise the H1 promised a page the listing does not deliver.
+   * "Radiators & Parts" is the one H1 every brand page uses. It names both
+   * concepts the page actually lists - radiators (plus intercoolers) and the
+   * other parts - so no brand loses the "radiator" keyword, which is what these
+   * pages are found by. The counts below still say which is which; the heading
+   * does not depend on the mix, because no brand in the catalogue is
+   * radiators-only.
    */
   const coolingOnly = summary.radiators + summary.intercoolers === summary.total;
   const otherCount = summary.total - summary.radiators - summary.intercoolers;
@@ -80,8 +82,8 @@ async function brandCopy(locale: string, brand: string) {
     summary,
     name,
     coolingOnly,
-    title: t(coolingOnly ? "titleCooling" : "titleParts", { brand: name }),
-    h1: t(coolingOnly ? "h1Cooling" : "h1Parts", { brand: name }),
+    title: t("titleRadiatorsParts", { brand: name }),
+    h1: t("h1RadiatorsParts", { brand: name }),
     description: t(coolingOnly ? "metaDescriptionCooling" : "metaDescriptionParts", {
       brand: name,
       radiators: summary.radiators,
