@@ -112,14 +112,29 @@ function stripBrandPrefix(product: Product, localized: { en: string; zh: string 
 }
 
 /**
- * A model name is only quoted when it is a plain model name. Parenthesised
- * notes are dimensions ("(320 x 985 x 120)") or build variants, and the imported
- * catalogue also carries a few rows whose brackets were mangled by an encoding
- * conversion; none of them belong in a sentence.
+ * Words that describe the part rather than the machine it goes into. The imported
+ * catalogue mixes both meanings into the `fits` column: the truck radiator and
+ * intercooler batches carry OEM part numbers plus notes such as "Alu-plastic" or
+ * "Tube-root reinforced", while the wheel loader and excavator batches carry
+ * machine models. Quoting the former as machine models would be a false claim,
+ * so a value has to look like a model to be printed at all.
+ */
+const MACHINE_DESCRIPTION_WORDS =
+  /\b(alu|plastic|aluminium|aluminum|full|new|energy|copper|brass|oil|cooler|radiator|intercooler|condenser|fan|core|net|type|complete|with|without)\b/i;
+
+/**
+ * A machine model is short and number-bearing ("953N", "PC200-8", "E349E"). The
+ * rules below drop dimensions and mangled brackets, part-number lists ("/"),
+ * long digit runs ("712W06100"), build notes ("(Tube-root reinforced)"), and any
+ * value that needs more than two words to say.
  */
 function isCleanMachineName(value: string): boolean {
-  if (value.length < 2 || value.length > 40) return false;
-  if (/[()（）×脳]/.test(value)) return false;
+  if (value.length < 2 || value.length > 18) return false;
+  if (/[^A-Za-z0-9 .'-]/.test(value)) return false;
+  if (!/[0-9]/.test(value)) return false;
+  if (/[0-9]{5,}/.test(value)) return false;
+  if (value.split(/\s+/).length > 2) return false;
+  if (MACHINE_DESCRIPTION_WORDS.test(value)) return false;
   return true;
 }
 
