@@ -34,9 +34,11 @@ export function ProductCard({ product }: ProductCardProps) {
   const longModel = model.length > 14;
 
   return (
+    // `relative` is the anchor for the stretched link below: on a phone the
+    // whole card is what a buyer taps, not the 35px-tall button in its footer.
     <article
       data-product={product.slug}
-      className="group flex flex-col rounded border border-outline-variant bg-surface-container-lowest transition-shadow hover:shadow-lg"
+      className="group relative flex flex-col rounded border border-outline-variant bg-surface-container-lowest transition-shadow hover:shadow-lg"
     >
       <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-outline-variant bg-white p-2 md:h-72 md:p-4">
         {hasProductPhoto(product.image) ? (
@@ -97,20 +99,26 @@ export function ProductCard({ product }: ProductCardProps) {
           ))}
         </div>
         <div className="mt-auto flex flex-col gap-1.5 md:mt-2 md:flex-row md:gap-2">
+          {/* Stretched link: the ::after covers the whole card, so a tap
+              anywhere on the photo, part number or title opens the product.
+              The anchor itself stays in its footer slot so the layout and the
+              visible "view specs" button are unchanged. */}
           <Link
             href={href}
+            aria-label={`${name} - ${t("viewSpecs")}`}
             onClick={() => {
               saveScroll();
               rememberProduct(product.slug);
             }}
-            className="flex-1 rounded border border-outline-variant bg-surface-variant py-2 text-center text-[11px] font-bold text-on-surface hover:bg-surface-container-high md:py-3 md:text-label-caps"
+            className="flex-1 rounded border border-outline-variant bg-surface-variant py-2 text-center text-[11px] font-bold text-on-surface after:absolute after:inset-0 after:content-[''] hover:bg-surface-container-high md:py-3 md:text-label-caps"
           >
             {t("viewSpecs")}
           </Link>
+          {/* Above the stretched link, so quoting never navigates. */}
           <AddToQuoteButton
             product={product}
             label={t("quote")}
-            className={addToQuoteButtonClass("catalog")}
+            className={cn(addToQuoteButtonClass("catalog"), "relative z-10")}
           />
         </div>
       </div>
