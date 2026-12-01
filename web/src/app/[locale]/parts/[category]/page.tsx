@@ -115,6 +115,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 
   const tNav = await getTranslations("nav");
   const tCatalog = await getTranslations("catalog");
+  const tBrands = await getTranslations("brands");
 
   const products = await getPublicProductsByCategory(slug);
   const facets = brandFacets(products);
@@ -157,6 +158,18 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
               ]}
             />
             <h1 className="mb-4 text-headline-lg-mobile text-on-surface md:mb-6 md:text-headline-xl">{title}</h1>
+            {/* A filtered listing is deliberately noindex; the brand landing
+                page is the indexable answer to a brand search, so the filtered
+                view points at it instead of competing with it. */}
+            {activeBrand && brandName ? (
+              <Link
+                href={`/brands/${activeBrand}`}
+                className="mb-4 inline-flex items-center gap-1 text-technical-data text-primary hover:underline"
+              >
+                {tBrands("brandPageLink", { brand: brandName })}
+                <MaterialIcon name="arrow_forward" className="text-sm" />
+              </Link>
+            ) : null}
             {brandName ? null : (
               <p className="mb-4 max-w-2xl text-body-sm text-on-surface-variant md:mb-6 md:text-body-lg">
                 {tr(locale, category.description.en, category.description.zh)}

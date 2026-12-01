@@ -49,6 +49,7 @@ export async function CatalogFilterBar({
   toolbar,
 }: CatalogFilterBarProps) {
   const t = await getTranslations({ locale, namespace: "catalog" });
+  const tBrands = await getTranslations({ locale, namespace: "brands" });
 
   // Brand chips are generated from the products now; the eight brand ids that
   // were hard-coded in the category data would only duplicate them.
@@ -64,7 +65,19 @@ export async function CatalogFilterBar({
       {toolbar ? <div className="flex flex-col gap-4 md:flex-row">{toolbar}</div> : null}
 
       <div className="mt-5">
-        <p className="mb-2 text-label-caps text-on-surface-variant">{t("brandFilter")}</p>
+        {/* The chips keep filtering this category (their counts are per category),
+            and the brand landing page - the URL that should answer a brand
+            keyword search - is one link away from every listing. */}
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-label-caps text-on-surface-variant">{t("brandFilter")}</p>
+          <Link
+            href="/brands"
+            className="inline-flex items-center gap-1 text-technical-data text-primary hover:underline"
+          >
+            {tBrands("allBrands")}
+            <MaterialIcon name="arrow_forward" className="text-[14px]" />
+          </Link>
+        </div>
         <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto pe-1">
           <Link
             href={buildCategoryHref(slug, { filters: activeFilters })}

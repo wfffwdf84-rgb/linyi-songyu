@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { categories } from "@/lib/data/categories";
 import { getPublicProducts } from "@/lib/catalog";
+import { getBrandSummaries } from "@/lib/brand-pages";
 import { siteConfig } from "@/lib/site";
 import { appLocales, localePath } from "@/lib/locales";
 
@@ -9,11 +10,13 @@ import { appLocales, localePath } from "@/lib/locales";
  * sitemap routes (`src/app/sitemap.ts`) and the sitemap index
  * (`src/app/sitemap-index.xml/route.ts`).
  *
- * Order matters: locale-major, then the static pages, the category pages and
- * finally every product. Sharding slices this array, so for a given catalogue
- * every URL lands in exactly one shard - no duplicates, no gaps. The catalogue
- * is read through `getPublicProducts()`, so a delisted product is already gone
- * and a product added in the panel is in the next response.
+ * Order matters: locale-major, then the static pages, the category pages, the
+ * brand pages and finally every product. Sharding slices this array, so for a
+ * given catalogue every URL lands in exactly one shard - no duplicates, no gaps.
+ * The catalogue is read through `getPublicProducts()`, so a delisted product is
+ * already gone and a product added in the panel is in the next response. The
+ * brand pages follow the same rule: a brand only appears while it has a listed
+ * product, so the sitemap never announces a page that 404s.
  */
 
 /** Google allows 50,000 URLs per sitemap; 5,000 keeps each document small. */
@@ -27,10 +30,12 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
   // Delisted products are already gone from the public loader, so they drop out
   // of the sitemap without a second filter.
   const products = await getPublicProducts();
+  const brands = await getBrandSummaries();
 
   const paths = [
     "",
     "/parts",
+    "/brands",
     "/about",
     "/contact",
     "/quality-logistics",
@@ -41,6 +46,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
     "/privacy",
     "/terms",
     ...categories.map((cat) => `/parts/${cat.slug}`),
+    ...brands.map((brand) => `/brands/${brand.key}`),
     ...products.map((product) => `/parts/${product.categorySlug}/${product.slug}`),
   ];
 
@@ -54,7 +60,9 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
       url: `${base}${localePath(locale, path || "/")}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
-      priority: path === "" ? 1 : 0.7,
+      // A brand page is a landing page for the brand's own keywords, so it sits
+      // above a plain listing and below the home page.
+      priority: path === "" ? 1 : path.startsWith("/brands") ? 0.8 : 0.7,
       alternates: {
         languages: languageMap(path),
       },
