@@ -1,18 +1,37 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { CategorySidebar } from "@/components/catalog/CategorySidebar";
+import { MobileCategoryIndex } from "@/components/catalog/MobileCategoryIndex";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductSearchForm } from "@/components/catalog/ProductSearchForm";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { searchPublicProducts } from "@/lib/catalog";
+import { getPublicProductsByCategory, searchPublicProducts } from "@/lib/catalog";
+import { categories } from "@/lib/data/categories";
 import { pageAlternates } from "@/lib/locales";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ q?: string | string[] }>;
 };
+
+/** `/parts` with no query sends a desktop visitor on to the first category. */
+const FIRST_CATEGORY_HREF = "/parts/transmission-systems";
+
+/**
+ * Phones are recognised on the server because the desktop visitor's response to
+ * this URL is a redirect: a 307 carries no CSS, so a purely responsive split
+ * cannot keep the desktop behaviour while a phone gets a page. A phone user
+ * agent therefore gets the category index, and everything else gets exactly the
+ * redirect this URL answered with before (unchanged status, unchanged target).
+ */
+const MOBILE_USER_AGENT = /android|iphone|ipad|ipod|iemobile|opera mini|webos|blackberry|mobile/i;
+
+function isPhoneRequest(userAgent: string | null) {
+  return Boolean(userAgent && MOBILE_USER_AGENT.test(userAgent));
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -38,7 +57,30 @@ export default async function PartsIndexPage({ params, searchParams }: Props) {
   const q = (Array.isArray(query.q) ? query.q[0] : query.q)?.trim() ?? "";
 
   if (!q) {
-    redirect({ href: "/parts/transmission-systems", locale });
+    if (isPhoneRequest((await headers()).get("user-agent"))) {
+      // Counts come from the live catalogue, so a category with nothing listed
+      // drops out instead of offering an empty card.
+      const categorized = await Promise.all(
+        categories.map(async (category) => ({
+          slug: category.slug,
+          name: category.name,
+          icon: category.icon,
+          count: (await getPublicProductsByCategory(category.slug)).length,
+        })),
+      );
+
+      return (
+        <SiteShell>
+          <MobileCategoryIndex
+            locale={locale}
+            categories={categorized.filter((category) => category.count > 0)}
+            allProductsHref={FIRST_CATEGORY_HREF}
+          />
+        </SiteShell>
+      );
+    }
+
+    redirect({ href: FIRST_CATEGORY_HREF, locale });
   }
 
   const t = await getTranslations("catalog");

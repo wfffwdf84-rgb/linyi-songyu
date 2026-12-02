@@ -170,7 +170,11 @@
     "dimensionUnder": "Under {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} and above",
-    "dimensionOnlyWithData": "Only products with a stated core size are listed: {count} of {total}."
+    "dimensionOnlyWithData": "Only products with a stated core size are listed: {count} of {total}.",
+    "mobileTitle": "Product Categories",
+    "mobileSubtitle": "Pick a category to see every model.",
+    "mobileAllProducts": "View all products",
+    "mobileCatCount": "{count, plural, one {{count, number} model} other {{count, number} models}}"
   },
   "product": {
     "catalog": "Catalog",

@@ -170,7 +170,11 @@
     "dimensionUnder": "Dưới {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} trở lên",
-    "dimensionOnlyWithData": "Chỉ hiển thị sản phẩm có kích thước: {count} trên {total}."
+    "dimensionOnlyWithData": "Chỉ hiển thị sản phẩm có kích thước: {count} trên {total}.",
+    "mobileTitle": "Danh mục sản phẩm",
+    "mobileSubtitle": "Chọn danh mục để xem tất cả kiểu máy",
+    "mobileAllProducts": "Xem tất cả sản phẩm",
+    "mobileCatCount": "{count, plural, other {{count, number} kiểu máy}}"
   },
   "product": {
     "catalog": "Danh mục",

@@ -170,7 +170,11 @@
     "dimensionUnder": "До {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} и более",
-    "dimensionOnlyWithData": "Показаны только изделия с указанным размером: {count} из {total}."
+    "dimensionOnlyWithData": "Показаны только изделия с указанным размером: {count} из {total}.",
+    "mobileTitle": "Категории продукции",
+    "mobileSubtitle": "Выберите категорию, чтобы увидеть все модели",
+    "mobileAllProducts": "Все товары",
+    "mobileCatCount": "{count, plural, one {{count, number} модель} few {{count, number} модели} many {{count, number} моделей} other {{count, number} модели}}"
   },
   "product": {
     "catalog": "Каталог",

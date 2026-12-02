@@ -170,7 +170,11 @@
     "dimensionUnder": "ต่ำกว่า {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} ขึ้นไป",
-    "dimensionOnlyWithData": "แสดงเฉพาะสินค้าที่ระบุขนาดไว้: {count} จาก {total} รายการ"
+    "dimensionOnlyWithData": "แสดงเฉพาะสินค้าที่ระบุขนาดไว้: {count} จาก {total} รายการ",
+    "mobileTitle": "หมวดหมู่สินค้า",
+    "mobileSubtitle": "เลือกหมวดหมู่เพื่อดูทุกรุ่น",
+    "mobileAllProducts": "ดูสินค้าทั้งหมด",
+    "mobileCatCount": "{count, plural, other {{count, number} รุ่น}}"
   },
   "product": {
     "catalog": "แคตตาล็อก",

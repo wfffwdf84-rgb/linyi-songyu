@@ -170,7 +170,11 @@
     "dimensionUnder": "{max} 미만",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} 이상",
-    "dimensionOnlyWithData": "코어 크기가 등록된 제품만 표시합니다({total}개 중 {count}개)."
+    "dimensionOnlyWithData": "코어 크기가 등록된 제품만 표시합니다({total}개 중 {count}개).",
+    "mobileTitle": "제품 카테고리",
+    "mobileSubtitle": "카테고리를 선택해 모든 모델을 확인하세요",
+    "mobileAllProducts": "전체 제품 보기",
+    "mobileCatCount": "{count, plural, other {{count, number}개 모델}}"
   },
   "product": {
     "catalog": "카탈로그",

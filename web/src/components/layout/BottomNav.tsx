@@ -12,7 +12,9 @@ export function BottomNav() {
   const items = [
     { href: "/", label: t("home"), icon: "home", match: pathname === "/" },
     {
-      href: "/parts/transmission-systems",
+      // A phone lands on the category index at /parts. This bar is `md:hidden`,
+      // so the desktop menu keeps pointing straight at the first category.
+      href: "/parts",
       label: t("products"),
       icon: "inventory_2",
       match: pathname.startsWith("/parts"),

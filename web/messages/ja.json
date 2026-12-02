@@ -170,7 +170,11 @@
     "dimensionUnder": "{max} 未満",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} 以上",
-    "dimensionOnlyWithData": "コア寸法が登録されている製品のみ表示します（{total} 点中 {count} 点）。"
+    "dimensionOnlyWithData": "コア寸法が登録されている製品のみ表示します（{total} 点中 {count} 点）。",
+    "mobileTitle": "製品カテゴリ",
+    "mobileSubtitle": "カテゴリを選んで全モデルを表示",
+    "mobileAllProducts": "すべての製品を見る",
+    "mobileCatCount": "{count, plural, other {{count, number} モデル}}"
   },
   "product": {
     "catalog": "カタログ",

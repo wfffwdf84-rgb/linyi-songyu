@@ -170,7 +170,11 @@
     "dimensionUnder": "أقل من {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} فأكثر",
-    "dimensionOnlyWithData": "تُعرض فقط القطع التي لديها مقاس: {count} من {total}."
+    "dimensionOnlyWithData": "تُعرض فقط القطع التي لديها مقاس: {count} من {total}.",
+    "mobileTitle": "فئات المنتجات",
+    "mobileSubtitle": "اختر فئة لعرض جميع الطرازات",
+    "mobileAllProducts": "عرض جميع المنتجات",
+    "mobileCatCount": "{count, plural, one {{count, number} طراز} other {{count, number} طراز}}"
   },
   "product": {
     "catalog": "الكتالوج",

@@ -170,7 +170,11 @@
     "dimensionUnder": "Bawah {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} ke atas",
-    "dimensionOnlyWithData": "Hanya produk dengan saiz direkodkan dipaparkan: {count} daripada {total}."
+    "dimensionOnlyWithData": "Hanya produk dengan saiz direkodkan dipaparkan: {count} daripada {total}.",
+    "mobileTitle": "Kategori Produk",
+    "mobileSubtitle": "Pilih kategori untuk melihat semua model",
+    "mobileAllProducts": "Lihat semua produk",
+    "mobileCatCount": "{count, plural, other {{count, number} model}}"
   },
   "product": {
     "catalog": "Katalog",

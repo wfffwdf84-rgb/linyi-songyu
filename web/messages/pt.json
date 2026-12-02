@@ -170,7 +170,11 @@
     "dimensionUnder": "Menos de {max}",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} e acima",
-    "dimensionOnlyWithData": "Apenas produtos com tamanho declarado são listados: {count} de {total}."
+    "dimensionOnlyWithData": "Apenas produtos com tamanho declarado são listados: {count} de {total}.",
+    "mobileTitle": "Categorias de produtos",
+    "mobileSubtitle": "Escolha uma categoria para ver todos os modelos",
+    "mobileAllProducts": "Ver todos os produtos",
+    "mobileCatCount": "{count, plural, one {{count, number} modelo} other {{count, number} modelos}}"
   },
   "product": {
     "catalog": "Catálogo",

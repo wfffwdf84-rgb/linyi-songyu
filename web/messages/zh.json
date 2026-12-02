@@ -170,7 +170,11 @@
     "dimensionUnder": "{max} 以下",
     "dimensionBetween": "{min}-{max}",
     "dimensionOver": "{min} 以上",
-    "dimensionOnlyWithData": "仅显示有尺寸数据的产品：{total} 款中 {count} 款有尺寸。"
+    "dimensionOnlyWithData": "仅显示有尺寸数据的产品：{total} 款中 {count} 款有尺寸。",
+    "mobileTitle": "产品分类",
+    "mobileSubtitle": "选择品类查看全部型号",
+    "mobileAllProducts": "查看全部产品",
+    "mobileCatCount": "{count, plural, other {{count, number} 款}}"
   },
   "product": {
     "catalog": "目录",
