@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import {
   AdminAuthError,
   adminAuthConfigured,
@@ -53,4 +54,9 @@ export async function POST(request: Request) {
   response.headers.set("Set-Cookie", createSessionCookie(user.id, user.role));
   response.headers.set("Cache-Control", "no-store");
   return response;
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

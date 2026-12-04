@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { editorOnly } from "@/lib/admin-guard";
 import { readChineseCopy, readCopyGroupKeys, resolveTranslateKeys } from "@/lib/copy";
 import { COPY_ERROR_STATUS, CopyError, COPY_VALUE_MAX, findCopyGroup } from "@/lib/copy-rules";
@@ -104,4 +105,9 @@ export async function POST(request: Request) {
   } catch (error) {
     return failure(error);
   }
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

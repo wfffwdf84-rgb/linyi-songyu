@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { editorOnly } from "@/lib/admin-guard";
 import {
   AnnouncementError,
@@ -93,4 +94,9 @@ export async function DELETE(request: Request) {
   } catch (error) {
     return failure(error);
   }
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

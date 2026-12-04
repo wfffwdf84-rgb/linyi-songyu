@@ -1,4 +1,5 @@
 import { getAdminSession, requireRole } from "@/lib/admin-auth";
+import { unauthorizedResponse } from "@/lib/admin-guard";
 import { inquiryTimeLabel, inquiryTypesLabelZh } from "@/lib/inquiry-labels";
 import { inquiryStorageConfigured, listInquiries, type StoredInquiry } from "@/lib/inquiry-store";
 import { phoneCountry } from "@/lib/phone-country";
@@ -42,7 +43,7 @@ function countryText(code: string) {
 export async function GET() {
   const session = await getAdminSession();
   if (!session) {
-    return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+    return unauthorizedResponse();
   }
   // Owner, editor and sales may export; the role matrix has no read-only tier.
   if (!requireRole(session, ["owner", "editor", "sales"])) {

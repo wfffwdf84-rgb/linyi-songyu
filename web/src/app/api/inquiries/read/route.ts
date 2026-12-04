@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { isInquiryDeskAuthed } from "@/lib/inquiry-auth";
 import { markInquiriesRead } from "@/lib/inquiry-store";
+
+/** Write-only: a GET has nothing to read, so it 404s instead of 405. */
+export function GET() {
+  return methodNotFound();
+}
 
 /** Records how far the operator has read, so new leads stand out next visit. */
 export async function POST(request: Request) {

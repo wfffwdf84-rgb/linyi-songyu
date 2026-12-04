@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import {
   factoryAuthCookie,
   factoryPasswordMatches,
@@ -6,6 +7,11 @@ import {
   issueFactoryAuthToken,
 } from "@/lib/factory-video-auth";
 import { clientIp, rateLimit, rateLimitClear } from "@/lib/rate-limit";
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
+}
 
 export async function POST(request: Request) {
   if (!factoryUploadConfigured()) {

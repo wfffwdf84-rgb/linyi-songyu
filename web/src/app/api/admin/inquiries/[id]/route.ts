@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { getAdminSession, requireRole } from "@/lib/admin-auth";
+import { unauthorizedResponse } from "@/lib/admin-guard";
 import { listInquiries, removeInquiry } from "@/lib/inquiry-store";
 
 type Props = {
@@ -9,7 +11,7 @@ type Props = {
 /** Deleting a lead is destructive, so sales is refused even with a crafted request. */
 export async function DELETE(_request: Request, { params }: Props) {
   const session = await getAdminSession();
-  if (!session) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  if (!session) return unauthorizedResponse();
   if (!requireRole(session, ["owner", "editor"])) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
@@ -28,4 +30,9 @@ export async function DELETE(_request: Request, { params }: Props) {
     console.error("inquiry delete failed", error);
     return NextResponse.json({ ok: false, error: "delete" }, { status: 500 });
   }
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

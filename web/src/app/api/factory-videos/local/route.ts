@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { isFactoryUploadAuthed, sanitizeFactoryVideoTitle } from "@/lib/factory-video-auth";
 import {
   addFactoryVideo,
@@ -62,4 +63,9 @@ export async function POST(request: Request) {
   };
   await addFactoryVideo(video);
   return NextResponse.json({ video, videos: await listFactoryVideos() });
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

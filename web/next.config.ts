@@ -116,6 +116,14 @@ const nextConfig: NextConfig = {
         source: "/:locale/manage-factory-videos",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      {
+        // API routes are machines-only: robots.txt already disallows /api/, but a
+        // URL discovered through a link can still be fetched, and an unauthenticated
+        // 401 (or a 404 for a GET on a write-only endpoint) is exactly what Search
+        // Console files as "blocked due to other 4xx". noindex lets it drop them.
+        source: "/api/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

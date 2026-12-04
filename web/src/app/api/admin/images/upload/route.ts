@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { editorOnly } from "@/lib/admin-guard";
 import { findSiteImageSlot } from "@/lib/site-image-slots";
 import { storageConfigured, uploadMedia } from "@/lib/supabase";
@@ -117,4 +118,9 @@ export async function POST(request: Request) {
     console.error("site image upload failed", error);
     return NextResponse.json({ ok: false, error: "upload_failed" }, { status: 500 });
   }
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import {
   inquiryStorageConfigured,
   inquiryStorageUnavailable,
@@ -13,6 +14,11 @@ import { readVisitorGeo } from "@/lib/visitor-geo";
 function text(value: unknown, limit = 120) {
   if (typeof value !== "string") return "";
   return value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, limit);
+}
+
+/** The inquiry form only ever posts; a GET has nothing to read, so it 404s. */
+export function GET() {
+  return methodNotFound();
 }
 
 export async function POST(request: Request) {

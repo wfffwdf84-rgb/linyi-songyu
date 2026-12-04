@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
 import { isFactoryUploadAuthed, sanitizeFactoryVideoTitle } from "@/lib/factory-video-auth";
 import { listFactoryVideos, removeFactoryVideo, renameFactoryVideo } from "@/lib/factory-video-store";
 
@@ -26,4 +27,9 @@ export async function DELETE(request: Request, { params }: Props) {
   if (!id) return NextResponse.json({ error: "missing" }, { status: 400 });
   const videos = await removeFactoryVideo(id);
   return NextResponse.json({ videos: videos ?? (await listFactoryVideos()) });
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }

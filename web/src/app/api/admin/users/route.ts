@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { methodNotFound } from "@/lib/api-response";
+import { unauthorizedResponse } from "@/lib/admin-guard";
 import {
   AdminAuthError,
   createAdminUser,
@@ -38,7 +40,7 @@ function failure(error: unknown) {
 async function ownerOnly() {
   const session = await getAdminSession();
   if (!session) {
-    return { session: null, response: NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 }) };
+    return { session: null, response: unauthorizedResponse() };
   }
   if (!requireRole(session, ["owner"])) {
     return { session: null, response: NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 }) };
@@ -106,4 +108,9 @@ export async function PATCH(request: Request) {
   } catch (error) {
     return failure(error);
   }
+}
+
+/** Write-only: a GET has nothing to read here, so it answers 404 instead of 405. */
+export function GET() {
+  return methodNotFound();
 }
